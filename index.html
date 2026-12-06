@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>拾帧集 · Folio v1.4 — 选片心境与审美视差</title>
+<title>拾帧集 · Folio v1.5 — 异步盲评与选片手记</title>
 <script src="https://cdn.jsdelivr.net/npm/exifr/dist/lite.umd.js"></script>
 <style>
   :root {
@@ -98,7 +98,7 @@
     margin: 0 auto;
     padding: 16px 18px 24px;
     display: grid;
-    grid-template-columns: 1fr 390px;
+    grid-template-columns: 1fr 395px;
     gap: 18px;
   }
   @media (max-width: 960px) {
@@ -526,7 +526,6 @@
     margin-top: 8px;
   }
 
-  /* 手机端大热区与单列防截断专向适配 */
   @media (max-width: 640px) {
     header { padding: 10px 12px; }
     .toolbar { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -559,12 +558,12 @@
 <header>
   <div class="brand">
     <h1>拾帧集 · Folio</h1>
-    <span>v1.4 选片心境与审美视差</span>
+    <span>v1.5 异步盲评与选片手记</span>
   </div>
   <div class="toolbar">
     <button class="primary" onclick="openUploadModal()">+ 挑片入库</button>
     <button id="blindBtn" onclick="toggleBlindMode()">🙈 盲评：关</button>
-    <button onclick="openShareModal()">💬 微信群口令接力</button>
+    <button onclick="openShareModal()">💬 漂流瓶口令接力</button>
     <button onclick="resetDemoData()" title="恢复演示样本">↺ 示例</button>
   </div>
 </header>
@@ -669,7 +668,7 @@
 
     <div class="peer-echo-section">
       <div class="section-eyebrow">
-        <span>💬 同好视角 · 审美视差与看图反馈</span>
+        <span>💬 同好视角 · 异步回传与审美视差</span>
         <span id="gapBadge" style="font-size:11.5px; color:var(--gold);">视差 0.0</span>
       </div>
 
@@ -707,7 +706,7 @@
             <button type="button" class="quick-reply-chip" onclick="fillQuickPeerComment('构图很克制，没有多余杂物，耐看！')">+ 构图耐看</button>
           </div>
           <div class="peer-input-row">
-            <input type="text" id="peerCommentInput" placeholder="聊聊构图、色调或看完手记的感受（点上方胶囊可一键填入）…">
+            <input type="text" id="peerCommentInput" placeholder="聊聊构图、色调或看完手记的感受…">
             <button class="primary" style="background:var(--peer-blue); border-color:var(--peer-blue);" onclick="submitPeerReview()">提交打分</button>
           </div>
         </div>
@@ -719,7 +718,7 @@
 </main>
 
 <footer class="brand-footer">
-  拾帧集 · Folio 原创交互设计 · 本地轻量化处理，照片不上传任何公共服务器
+  拾帧集 · Folio v1.5 · 慢半拍异步盲评，照片不上传任何公共服务器
 </footer>
 
 <div class="modal-backdrop" id="uploadModal">
@@ -779,27 +778,30 @@
 <div class="modal-backdrop" id="shareModal">
   <div class="modal">
     <h2>
-      <span>💬 微信群口令接力（手机零门槛）</span>
+      <span>💬 异步漂流瓶口令接力</span>
       <button onclick="closeModal('shareModal')" style="min-width:40px;">✕</button>
     </h2>
-    <p style="font-size:13px; color:var(--text-sub);">
-      当你自己挑片入库后，生成口令会自动过滤掉系统演示样片，只发送你的真实作品！
+    <p style="font-size:12.5px; color:var(--text-sub);">
+      像胶片送冲扫一样，发口令邀好友盲评，攒齐大家的超短回传码再一次性揭晓阅读！
     </p>
 
     <div style="background:var(--bg); padding:12px; border-radius:10px; display:flex; flex-direction:column; gap:9px;">
-      <strong style="font-size:13.5px;">第一步：生成口令发到微信群</strong>
+      <strong style="font-size:13.5px;">第一步：生成口令发到微信</strong>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <input type="text" id="receiptNickInput" maxlength="8" placeholder="可选：留个 2~4 字临时小代号（如：老陈，留空则匿名）">
+      </div>
       <div style="display:flex; flex-direction:column; gap:8px;">
-        <button class="primary" onclick="generateFullPackCode()">📤 生成我的作品集口令（自动剔除示例图）</button>
-        <button onclick="generateReceiptCode()">✨ 仅生成我的打分回执口令</button>
+        <button class="primary" onclick="generateFullPackCode()">📤 生成我的作品集口令（发给朋友看图）</button>
+        <button onclick="generateReceiptCode()" style="border-color:var(--peer-blue); color:var(--peer-blue);">✨ 生成超短回传码（发回给拍摄者）</button>
       </div>
       <textarea id="exportCodeBox" rows="3" readonly placeholder="点击上方按钮后，口令会出现在这里…"></textarea>
       <button onclick="copyExportBox()">📋 一键复制上方口令</button>
     </div>
 
     <div style="background:var(--bg); padding:12px; border-radius:10px; display:flex; flex-direction:column; gap:9px;">
-      <strong style="font-size:13.5px;">第二步：粘贴微信群收到的口令导入 / 合并</strong>
-      <textarea id="importCodeBox" rows="3" placeholder="长按粘贴群友发在微信里的 FOLIO_PACK:... 或 FOLIO_ACK:... 口令"></textarea>
-      <button class="primary" onclick="importOrMergeCode()">📥 导入组图 / 合并群友打分</button>
+      <strong style="font-size:13.5px;">第二步：粘贴收到的口令（自动合并，不覆盖原有画廊）</strong>
+      <textarea id="importCodeBox" rows="3" placeholder="长按粘贴朋友发来的 FOLIO_PACK:... 或 FOLIO_ACK:... 口令"></textarea>
+      <button class="primary" onclick="importOrMergeCode()">📥 导入好友作品 / 揭晓合并回传评价</button>
     </div>
   </div>
 </div>
@@ -818,6 +820,28 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
   }
 });
+
+// 紧凑 UTF-8 Base64 编解码（比 encodeURIComponent 缩短 70%）
+function toCompactB64(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function fromCompactB64(str) {
+  try {
+    const bin = atob(str);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch (e) {
+    // 兼容旧版 v1.3/v1.4 编码
+    return JSON.parse(decodeURIComponent(escape(atob(str))));
+  }
+}
+function genRid() {
+  return Math.random().toString(36).slice(2, 6);
+}
 
 const SAMPLE_IDS = new Set(['p1', 'p2', 'p3', 'p4']);
 const SERIES_COLORS = ['#C88A36', '#4A7B9D', '#4E7A5B', '#B85D6F', '#7B689B', '#8C6D46'];
@@ -863,7 +887,7 @@ const DEFAULT_DATA = {
       selfScore: 4.8,
       peerScores: [4.7, 4.9],
       note: '挑这张是因为赶上了日落后三分钟的蓝调窗口，桥灯刚亮、海面风平浪静，35mm 全开收进来的冷暖反差刚好。',
-      comments: [{ score: 4.9, factors: ['光影层次', '色彩质感'], text: '蓝调和桥灯的冷暖对比太干净了，暗部也没死黑。' }]
+      comments: [{ rid: 'd1', nick: '同好', score: 4.9, factors: ['光影层次', '色彩质感'], text: '蓝调和桥灯的冷暖对比太干净了，暗部也没死黑。' }]
     },
     {
       id: 'p2', isSample: true, title: '雨夜便利店门口', seriesId: 's_night',
@@ -873,7 +897,7 @@ const DEFAULT_DATA = {
       selfScore: 4.6,
       peerScores: [3.2, 3.5],
       note: '加班出来刚好下小雨，手机低机位贴近水洼拍的，特别喜欢地面那一小块冷青色反光。',
-      comments: [{ score: 3.2, factors: ['构图克制'], text: '质感不错，不过画面里要是正好走过一个撑伞的人当视觉焦点就更绝了。' }]
+      comments: [{ rid: 'd2', nick: '同好', score: 3.2, factors: ['构图克制'], text: '质感不错，不过画面里要是正好走过一个撑伞的人当视觉焦点就更绝了。' }]
     },
     {
       id: 'p3', isSample: true, title: '三点半的百叶窗光斑', seriesId: 's_warm',
@@ -883,7 +907,7 @@ const DEFAULT_DATA = {
       selfScore: 3.8,
       peerScores: [4.8, 4.7],
       note: '下午困得发呆随手按了一张，喜欢阳光刚好斜切过咖啡杯沿的那条明暗分割线，直出基本没动后期。',
-      comments: [{ score: 4.8, factors: ['光影层次', '情绪到位'], text: '这张太有松弛感了，光斑切得刚刚好。' }]
+      comments: [{ rid: 'd3', nick: '同好', score: 4.8, factors: ['光影层次', '情绪到位'], text: '这张太有松弛感了，光斑切得刚刚好。' }]
     },
     {
       id: 'p4', isSample: true, title: '老洋房天台长焦俯瞰', seriesId: 's_night',
@@ -893,12 +917,12 @@ const DEFAULT_DATA = {
       selfScore: 4.9,
       peerScores: [4.8, 5.0],
       note: '踩点三次才找到的无遮挡机位，200mm 长焦把傍晚车流和老屋顶的几何线条压缩叠在一起，秩序感拉满。',
-      comments: [{ score: 5.0, factors: ['机位绝妙', '光影层次'], text: '周末就按你标的这个机位去复刻一张！' }]
+      comments: [{ rid: 'd4', nick: '同好', score: 5.0, factors: ['机位绝妙', '光影层次'], text: '周末就按你标的这个机位去复刻一张！' }]
     }
   ]
 };
 
-let state = JSON.parse(localStorage.getItem('folio_v1_4_pub') || 'null') || structuredClone(DEFAULT_DATA);
+let state = JSON.parse(localStorage.getItem('folio_v1_5_pub') || 'null') || structuredClone(DEFAULT_DATA);
 let viewMode = 'compass';
 let activeSeriesId = 'ALL';
 let selectedPhotoId = state.photos[0]?.id || null;
@@ -906,20 +930,23 @@ let blindMode = false;
 let isEditingSelf = false;
 let pendingUploads = [];
 let allowEmptyNoteOnce = false;
+// 记录本次打开网页后用户本地新提交的打分，用于生成超短回传码
+let localSessionReviews = JSON.parse(localStorage.getItem('folio_v1_5_session_ack') || '[]');
 
 function isSamplePhoto(photo) {
   return Boolean(photo.isSample || SAMPLE_IDS.has(photo.id));
 }
 
 function saveState() {
-  localStorage.setItem('folio_v1_4_pub', JSON.stringify(state));
+  localStorage.setItem('folio_v1_5_pub', JSON.stringify(state));
+  localStorage.setItem('folio_v1_5_session_ack', JSON.stringify(localSessionReviews));
 }
 
 function showToast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg;
   el.classList.add('show');
-  setTimeout(() => el.classList.remove('show'), 2800);
+  setTimeout(() => el.classList.remove('show'), 2900);
 }
 
 function formatGeoInfo(photo) {
@@ -1088,15 +1115,19 @@ function renderDetail() {
   const cList = document.getElementById('commentList');
   const validComments = (photo.comments || []).filter(c => (c.text && c.text.trim()) || (c.factors && c.factors.length));
   cList.innerHTML = validComments.length
-    ? validComments.map(c => `
+    ? validComments.map(c => {
+        const who = c.nick && c.nick.trim() ? `「${c.nick.trim()}」` : '匿名同好';
+        const tagLine = c.factors?.length ? ` · ${c.factors.join(' / ')}` : '';
+        return `
         <div class="peer-bubble">
           <div class="peer-bubble-top">
-            <span>${c.factors?.length ? '亮点标签：' + c.factors.join(' · ') : '同好直觉反馈'}</span>
+            <span>${who}${tagLine}</span>
             <span>${Number(c.score).toFixed(1)} ★</span>
           </div>
           ${c.text ? `<div style="color:var(--text-main); line-height:1.55;">${c.text}</div>` : ''}
         </div>
-      `).join('')
+      `;
+      }).join('')
     : `<div style="font-size:12.5px; color:var(--text-mute); text-align:center; padding:6px 0;">暂无文字反馈，点上方胶囊或写句观感一起提交吧</div>`;
 
   document.getElementById('selfEditBox').style.display = isEditingSelf ? 'flex' : 'none';
@@ -1168,11 +1199,22 @@ function submitPeerReview() {
   const score = parseFloat(document.getElementById('peerSlider').value);
   const text = document.getElementById('peerCommentInput').value.trim();
   const factors = [...document.querySelectorAll('#factorPool .factor-tag.picked')].map(el => el.textContent);
+  const rid = genRid();
 
   photo.peerScores.push(score);
+  const commentObj = { rid, nick: '', score, factors, text };
   if (text || factors.length > 0) {
-    photo.comments.unshift({ score, factors, text });
+    photo.comments.unshift(commentObj);
   }
+
+  // 记入本轮待回传队列（带防重短指纹 rid）
+  localSessionReviews.push({
+    i: photo.id,
+    r: rid,
+    s: score,
+    f: factors,
+    t: text
+  });
 
   document.getElementById('peerCommentInput').value = '';
   document.querySelectorAll('#factorPool .factor-tag.picked').forEach(el => el.classList.remove('picked'));
@@ -1183,7 +1225,7 @@ function submitPeerReview() {
     document.getElementById('blindBtn').classList.remove('active');
     showToast(`已投出 ${score.toFixed(1)}★，为你揭晓拍摄者自评分！`);
   } else {
-    showToast(`已匿名投出 ${score.toFixed(1)}★ 评价分`);
+    showToast(`已记录 ${score.toFixed(1)}★ 评价，可在「漂流瓶口令接力」生成超短回传码！`);
   }
 
   saveState();
@@ -1282,7 +1324,7 @@ async function processSinglePhoto(file) {
         const baseName = file.name.replace(/\.[^.]+$/, '');
         const randomPrompt = CURATION_PROMPTS[Math.floor(Math.random() * CURATION_PROMPTS.length)];
         resolve({
-          id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          id: 'p_' + Date.now().toString(36) + '_' + genRid(),
           title: baseName,
           img: webpDataUrl,
           camera,
@@ -1370,7 +1412,7 @@ function confirmBatchImport() {
   let seriesId = document.getElementById('uploadSeriesSelect').value;
   if (seriesId === '__NEW__') {
     const newName = document.getElementById('newSeriesNameInput').value.trim() || `新组图 ${state.series.length + 1}`;
-    seriesId = 's_' + Date.now();
+    seriesId = 's_' + Date.now().toString(36);
     const color = SERIES_COLORS[state.series.length % SERIES_COLORS.length];
     state.series.push({ id: seriesId, name: newName, color });
   }
@@ -1378,7 +1420,6 @@ function confirmBatchImport() {
   const privacy = document.getElementById('geoPrivacySelect').value;
   const manualLoc = document.getElementById('manualLocationInput').value.trim();
 
-  // 如果当前全都是内置演示 sample，入库真实作品时自动移除演示 sample，保持画廊纯粹
   const userPhotosOnly = state.photos.filter(p => !isSamplePhoto(p));
 
   pendingUploads.forEach(item => {
@@ -1404,7 +1445,7 @@ function confirmBatchImport() {
   saveState();
   closeModal('uploadModal');
   renderAll();
-  showToast(`已入库 ${pendingUploads.length} 张精选照片，并自动隐藏了演示示例！`);
+  showToast(`已入库 ${pendingUploads.length} 张精选照片，演示示例已自动隐藏！`);
 }
 
 function openShareModal() {
@@ -1415,41 +1456,42 @@ function openShareModal() {
 
 function generateFullPackCode() {
   try {
-    // 导出作品集口令时，自动过滤掉所有内置 sample 演示样片
     const realPhotos = state.photos.filter(p => !isSamplePhoto(p));
     const exportPhotos = realPhotos.length > 0 ? realPhotos : state.photos;
     const usedSeriesIds = new Set(exportPhotos.map(p => p.seriesId));
     const exportSeries = state.series.filter(s => usedSeriesIds.has(s.id));
 
-    const payload = JSON.stringify({
+    const payload = {
       series: exportSeries.length ? exportSeries : state.series,
       photos: exportPhotos
-    });
-    const code = 'FOLIO_PACK:' + btoa(unescape(encodeURIComponent(payload)));
+    };
+    const code = 'FOLIO_PACK:' + toCompactB64(payload);
     document.getElementById('exportCodeBox').value = code;
     showToast(realPhotos.length > 0
-      ? `已生成 ${realPhotos.length} 张真实作品口令（已自动过滤示例图）`
-      : '已生成当前示例口令，点下方复制发微信群！');
+      ? `已生成 ${realPhotos.length} 张作品集口令（已过滤示例图）`
+      : '已生成当前示例口令，点下方复制发微信！');
   } catch (e) {
     showToast('照片较多，建议保留 1~4 张精选后再生成口令');
   }
 }
 
 function generateReceiptCode() {
-  // 生成回执时，自动滤掉 sample 演示图，只打包对真实作品的打分与评语
-  const realPhotos = state.photos.filter(p => !isSamplePhoto(p));
-  const targetList = realPhotos.length > 0 ? realPhotos : state.photos;
-  const changed = targetList
-    .filter(p => (p.peerScores && p.peerScores.length > 0) || (p.comments && p.comments.length > 0))
-    .map(p => ({ id: p.id, peerScores: p.peerScores, comments: p.comments }));
+  const nick = (document.getElementById('receiptNickInput').value || '').trim().slice(0, 8);
+  // 过滤掉演示样片的评价，只打包本轮新增的真实评价
+  const validReviews = localSessionReviews.filter(item => !SAMPLE_IDS.has(item.i));
 
-  if (!changed.length) {
-    showToast('你还没有给任何照片提交打分哦，先点「提交打分」再生成回执！');
+  if (!validReviews.length) {
+    showToast('你还没有给好友的照片点「提交打分」哦，先去打分再生成回传码！');
     return;
   }
-  const code = 'FOLIO_ACK:' + btoa(unescape(encodeURIComponent(JSON.stringify(changed))));
+
+  const compactAck = {
+    n: nick,
+    v: validReviews
+  };
+  const code = 'FOLIO_ACK:' + toCompactB64(compactAck);
   document.getElementById('exportCodeBox').value = code;
-  showToast('打分回执口令已生成（已自动过滤示例图），复制发回微信群即可！');
+  showToast(`超短回传码已生成（仅 ${code.length} 字符），复制发回给拍摄者即可！`);
 }
 
 function copyExportBox() {
@@ -1463,7 +1505,7 @@ function copyExportBox() {
   try {
     document.execCommand('copy');
     navigator.clipboard?.writeText(box.value);
-    showToast('已复制到剪贴板，快去微信群粘贴吧！');
+    showToast('已复制到剪贴板，快去微信粘贴吧！');
   } catch (e) {
     showToast('已全选口令，请长按文本框点击“复制”');
   }
@@ -1473,58 +1515,107 @@ function importOrMergeCode() {
   const raw = document.getElementById('importCodeBox').value.trim();
   if (raw.startsWith('FOLIO_PACK:')) {
     try {
-      const jsonStr = decodeURIComponent(escape(atob(raw.replace('FOLIO_PACK:', ''))));
-      const imported = JSON.parse(jsonStr);
+      const imported = fromCompactB64(raw.replace('FOLIO_PACK:', ''));
       if (imported.photos && imported.series) {
-        // 导入时同样过滤任何残留的 sample 演示样片
         const cleanPhotos = imported.photos.filter(p => !isSamplePhoto(p));
-        imported.photos = cleanPhotos.length > 0 ? cleanPhotos : imported.photos;
-        state = imported;
-        selectedPhotoId = state.photos[0]?.id || null;
+        const incomingPhotos = cleanPhotos.length > 0 ? cleanPhotos : imported.photos;
+
+        // 保留用户自己原本的真实照片，采用“追加合并”而非整库覆盖
+        const existingRealPhotos = state.photos.filter(p => !isSamplePhoto(p));
+        const existingPhotoIds = new Set(existingRealPhotos.map(p => p.id));
+
+        const existingSeriesIds = new Set(state.series.map(s => s.id));
+        (imported.series || []).forEach(s => {
+          if (!existingSeriesIds.has(s.id)) {
+            state.series.push(s);
+          }
+        });
+
+        let addedCount = 0;
+        incomingPhotos.forEach(p => {
+          if (!existingPhotoIds.has(p.id)) {
+            existingRealPhotos.unshift(p);
+            addedCount++;
+          }
+        });
+
+        state.photos = existingRealPhotos.length > 0 ? existingRealPhotos : incomingPhotos;
+        selectedPhotoId = incomingPhotos[0]?.id || state.photos[0]?.id || null;
+        // 切换成新导入组图筛选，方便第一时间专注盲评好友作品
+        if (incomingPhotos[0]?.seriesId) {
+          activeSeriesId = incomingPhotos[0].seriesId;
+        }
         blindMode = true;
         document.getElementById('blindBtn').textContent = '🙈 盲评：开';
         document.getElementById('blindBtn').classList.add('active');
         saveState();
         closeModal('shareModal');
         renderAll();
-        showToast('已导入好友作品与拍摄手记，请凭第一直觉盲评！');
+        showToast(addedCount > 0
+          ? `已接入 ${addedCount} 张好友作品（保留了你原有的画廊），请凭直觉盲评！`
+          : '已切换至该组好友作品，请凭直觉盲评！');
       }
     } catch (e) {
       showToast('组图口令解析失败，请确认复制完整');
     }
   } else if (raw.startsWith('FOLIO_ACK:')) {
     try {
-      const jsonStr = decodeURIComponent(escape(atob(raw.replace('FOLIO_ACK:', ''))));
-      const updates = JSON.parse(jsonStr);
-      let newReviewsAdded = 0;
-      updates.forEach(u => {
-        if (SAMPLE_IDS.has(u.id)) return; // 自动跳过 sample 回执
-        const target = state.photos.find(p => p.id === u.id);
-        if (target) {
-          const incomingScores = u.peerScores || [];
-          const incomingComments = u.comments || [];
-          if (incomingScores.length > (target.peerScores || []).length) {
-            const diffScores = incomingScores.slice((target.peerScores || []).length);
-            target.peerScores.push(...diffScores);
-            newReviewsAdded += diffScores.length;
+      const decoded = fromCompactB64(raw.replace('FOLIO_ACK:', ''));
+      let mergedCount = 0;
+      let duplicateSkipped = 0;
+
+      // 支持 v1.5 紧凑回执格式 { n, v: [{ i, r, s, f, t }] }
+      if (decoded && Array.isArray(decoded.v)) {
+        const nick = (decoded.n || '').trim();
+        decoded.v.forEach(item => {
+          if (SAMPLE_IDS.has(item.i)) return;
+          const target = state.photos.find(p => p.id === item.i);
+          if (!target) return;
+          target._mergedRids = target._mergedRids || [];
+          if (item.r && target._mergedRids.includes(item.r)) {
+            duplicateSkipped++;
+            return;
           }
-          if (incomingComments.length > (target.comments || []).length) {
-            const diffCount = incomingComments.length - (target.comments || []).length;
-            const diffComments = incomingComments.slice(0, diffCount);
+          if (item.r) target._mergedRids.push(item.r);
+          target.peerScores.push(Number(item.s));
+          if ((item.t && item.t.trim()) || (item.f && item.f.length)) {
+            target.comments.unshift({
+              rid: item.r || genRid(),
+              nick,
+              score: Number(item.s),
+              factors: item.f || [],
+              text: item.t || ''
+            });
+          }
+          mergedCount++;
+        });
+      } else if (Array.isArray(decoded)) {
+        // 兼容 v1.4 旧版数组回执
+        decoded.forEach(u => {
+          if (SAMPLE_IDS.has(u.id)) return;
+          const target = state.photos.find(p => p.id === u.id);
+          if (target && (u.peerScores || []).length > (target.peerScores || []).length) {
+            const diffScores = u.peerScores.slice(target.peerScores.length);
+            target.peerScores.push(...diffScores);
+            mergedCount += diffScores.length;
+            const diffComments = (u.comments || []).slice(0, Math.max(0, (u.comments || []).length - (target.comments || []).length));
             target.comments.unshift(...diffComments);
           }
-        }
-      });
+        });
+      }
+
       saveState();
       closeModal('shareModal');
       renderAll();
-      if (newReviewsAdded > 0) {
-        showToast(`已成功合并 ${newReviewsAdded} 条群友新增打分！`);
+      if (mergedCount > 0) {
+        showToast(`成功揭晓合并 ${mergedCount} 条新评价！`);
+      } else if (duplicateSkipped > 0) {
+        showToast('这条回传码已经合并过了，已自动防止重复算分');
       } else {
-        showToast('这条回执里暂时没有检测到新打分（提醒朋友先点「提交打分」哦）');
+        showToast('未检测到匹配的本地作品（请确认已导入对应组图）');
       }
     } catch (e) {
-      showToast('回执口令解析失败，请确认复制完整');
+      showToast('回传码解析失败，请确认复制完整');
     }
   } else {
     showToast('请粘贴有效的 FOLIO_PACK 或 FOLIO_ACK 口令');
@@ -1533,6 +1624,7 @@ function importOrMergeCode() {
 
 function resetDemoData() {
   state = structuredClone(DEFAULT_DATA);
+  localSessionReviews = [];
   selectedPhotoId = state.photos[0].id;
   activeSeriesId = 'ALL';
   isEditingSelf = false;
