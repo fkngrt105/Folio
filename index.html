@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>拾帧集 · Folio v1.5 — 异步盲评与选片手记</title>
+<title>暗房回信 · Folio v1.6 — 选片手记与异步盲评</title>
 <script src="https://cdn.jsdelivr.net/npm/exifr/dist/lite.umd.js"></script>
 <style>
   :root {
@@ -218,7 +218,7 @@
 
   .journal-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
     gap: 14px;
   }
   .journal-card {
@@ -233,7 +233,26 @@
   }
   .journal-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.06); }
   .journal-card.selected { outline: 2px solid var(--accent); }
-  .journal-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: #1C1B19; }
+  .journal-img-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: #1C1B19;
+  }
+  .journal-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .journal-card-hud {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: 18px 9px 6px;
+    background: linear-gradient(to top, rgba(12,12,12,0.82) 0%, rgba(12,12,12,0) 100%);
+    color: rgba(255,255,255,0.9);
+    font-size: 10.5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    pointer-events: none;
+  }
   .journal-card-body { padding: 11px 12px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
   .journal-quote {
     font-size: 12.5px; color: var(--text-main);
@@ -282,8 +301,8 @@
     bottom: 0;
     z-index: 4;
     padding: 28px 12px 10px;
-    background: linear-gradient(to top, rgba(12, 12, 12, 0.84) 0%, rgba(12, 12, 12, 0.45) 55%, rgba(12, 12, 12, 0) 100%);
-    color: rgba(255, 255, 255, 0.92);
+    background: linear-gradient(to top, rgba(12, 12, 12, 0.86) 0%, rgba(12, 12, 12, 0.45) 55%, rgba(12, 12, 12, 0) 100%);
+    color: rgba(255, 255, 255, 0.94);
     display: flex;
     flex-direction: column;
     gap: 3px;
@@ -304,10 +323,10 @@
     align-items: center;
     gap: 8px;
     font-size: 11px;
-    color: rgba(255, 255, 255, 0.74);
+    color: rgba(255, 255, 255, 0.76);
   }
   .hud-pill {
-    background: rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.16);
     backdrop-filter: blur(4px);
     padding: 1.5px 7px;
     border-radius: 99px;
@@ -368,6 +387,16 @@
   .bar-row { display: flex; align-items: center; gap: 8px; }
   .bar-track { flex: 1; height: 7px; background: #E1E6EB; border-radius: 99px; overflow: hidden; }
   .bar-fill { height: 100%; border-radius: 99px; transition: width 0.3s ease; }
+
+  .owner-lock-notice {
+    margin-top: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #EEF2F6;
+    color: var(--text-sub);
+    font-size: 12px;
+    line-height: 1.5;
+  }
 
   .tag-pool { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
   .factor-tag {
@@ -548,7 +577,7 @@
     position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px);
     background: #1C1B19; color: #FFF; padding: 10px 18px; border-radius: 99px; font-size: 13px;
     opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 200;
-    max-width: 90vw; text-align: center;
+    max-width: 92vw; text-align: center;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
@@ -557,13 +586,13 @@
 
 <header>
   <div class="brand">
-    <h1>拾帧集 · Folio</h1>
-    <span>v1.5 异步盲评与选片手记</span>
+    <h1>暗房回信 · Folio</h1>
+    <span>v1.6 选片手记与异步盲评</span>
   </div>
   <div class="toolbar">
     <button class="primary" onclick="openUploadModal()">+ 挑片入库</button>
     <button id="blindBtn" onclick="toggleBlindMode()">🙈 盲评：关</button>
-    <button onclick="openShareModal()">💬 漂流瓶口令接力</button>
+    <button onclick="openShareModal()">✉️ 暗房回信口令</button>
     <button onclick="resetDemoData()" title="恢复演示样本">↺ 示例</button>
   </div>
 </header>
@@ -623,13 +652,18 @@
 
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
       <h3 id="detailTitle" style="font-size:16.5px; flex:1;">未选择作品</h3>
-      <button id="editToggleBtn" onclick="toggleEditSelfMode()" style="font-size:12.5px; padding:6px 12px;">✎ 编辑手记/自评</button>
+      <button id="editToggleBtn" onclick="toggleEditSelfMode()" style="font-size:12.5px; padding:6px 12px;">✎ 编辑手记/参数/自评</button>
     </div>
 
     <div id="selfEditBox" style="display:none; background:#FAF8F3; border:1px solid var(--border); border-radius:10px; padding:12px; flex-direction:column; gap:9px;">
-      <div style="font-size:12.5px; font-weight:600; color:var(--text-main);">修改照片手记与自评打分</div>
+      <div style="font-size:12.5px; font-weight:600; color:var(--text-main);">修改照片手记、参数与自评打分</div>
       <input type="text" id="editTitleInput" placeholder="照片标题">
       <select id="editSeriesSelect"></select>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <input type="text" id="editCameraInput" placeholder="机身型号（如 SONY A7C2）">
+        <input type="text" id="editLensInput" placeholder="焦段/光圈/快门">
+      </div>
 
       <div class="slider-row">
         <div class="slider-head">
@@ -647,7 +681,7 @@
         <option value="hidden">🔒 完全隐藏地点</option>
         <option value="friend_exact">📍 向密友公开手写机位</option>
       </select>
-      <input type="text" id="editGeoTextInput" placeholder="城市名（如：上海）或密友可见机位描述">
+      <input type="text" id="editGeoTextInput" placeholder="城市名（如：熊本 · 阿苏）或密友可见机位">
 
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:2px;">
         <button class="danger-ghost" onclick="deleteCurrentPhoto()">🗑 删除此照片</button>
@@ -686,7 +720,13 @@
           </div>
         </div>
 
-        <div style="margin-top:11px; padding-top:10px; border-top:1px dashed #DCE2E8;">
+        <!-- 自己上传的作品：禁止给自己刷同好分/刷评论 -->
+        <div id="ownerSelfLockBox" class="owner-lock-notice" style="display:none;">
+          🔒 这是你本人上传的作品（仅可点上方「✎ 编辑手记/参数/自评」修改自评分，不能给自己刷同好评价；生成口令发给同好后，粘贴他们的回信即可在此查看真实打分）。
+        </div>
+
+        <!-- 好友/示例作品：开放同好盲评打分与评论 -->
+        <div id="peerReviewFormBox" style="margin-top:11px; padding-top:10px; border-top:1px dashed #DCE2E8;">
           <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:4px;">
             <span style="color:var(--text-sub);">结合画面与拍摄者手记，给出你的直觉打分：</span>
             <strong id="sliderValText" style="color:var(--peer-blue);">4.5 ★</strong>
@@ -718,7 +758,7 @@
 </main>
 
 <footer class="brand-footer">
-  拾帧集 · Folio v1.5 · 慢半拍异步盲评，照片不上传任何公共服务器
+  暗房回信 · Folio v1.6 · 慢半拍异步盲评，照片不上传任何公共服务器
 </footer>
 
 <div class="modal-backdrop" id="uploadModal">
@@ -731,8 +771,8 @@
     <div class="drop-zone" onclick="document.getElementById('fileInput').click()">
       <div style="font-size:24px; margin-bottom:4px;">📷</div>
       <div style="font-size:14px; font-weight:600;">点击挑选照片（支持单张或多选，随时可删重挑）</div>
-      <div style="font-size:12px; color:var(--text-sub); margin-top:3px;">
-        拒绝随手堆废片 · 本地自动压制为 &lt;120KB WebP 并解析 EXIF 参数
+      <div style="font-size:12px; color:var(--text-sub); margin-top:4px; line-height:1.45;">
+        💡 手机端若从系统「文件」选原图可自动读取相机型号与参数；从云相册选图系统会抹除 EXIF，也可在下方手动补填
       </div>
       <input type="file" id="fileInput" accept="image/*" multiple style="display:none" onchange="handleFilesSelected(this.files)">
     </div>
@@ -748,7 +788,7 @@
         <div>
           <label style="font-size:12.5px; color:var(--text-sub); display:block; margin-bottom:5px;">归入组图系列</label>
           <select id="uploadSeriesSelect" onchange="toggleNewSeriesInput(this.value)"></select>
-          <input type="text" id="newSeriesNameInput" placeholder="输入新组图名，如：夜归街拍" style="display:none; margin-top:7px;">
+          <input type="text" id="newSeriesNameInput" placeholder="输入新组图名，如：阿苏旅行记" style="display:none; margin-top:7px;">
         </div>
         <div>
           <label style="font-size:12.5px; color:var(--text-sub); display:block; margin-bottom:5px;">机位地理隐私边界</label>
@@ -764,7 +804,7 @@
         <label style="font-size:12.5px; color:var(--text-sub); display:block; margin-bottom:5px;" id="locInputLabel">
           城市标签（默认仅展示城市名，原始 GPS 经纬度已自动剥离）
         </label>
-        <input type="text" id="manualLocationInput" placeholder="例如：上海 或 东京">
+        <input type="text" id="manualLocationInput" placeholder="例如：熊本 · 阿苏 或 上海">
       </div>
     </div>
 
@@ -778,11 +818,11 @@
 <div class="modal-backdrop" id="shareModal">
   <div class="modal">
     <h2>
-      <span>💬 异步漂流瓶口令接力</span>
+      <span>✉️ 暗房回信口令接力</span>
       <button onclick="closeModal('shareModal')" style="min-width:40px;">✕</button>
     </h2>
     <p style="font-size:12.5px; color:var(--text-sub);">
-      像胶片送冲扫一样，发口令邀好友盲评，攒齐大家的超短回传码再一次性揭晓阅读！
+      像胶片送暗房冲扫一样，发出底片口令邀同好盲评，攒齐大家的超短回信再一次性显影揭晓！
     </p>
 
     <div style="background:var(--bg); padding:12px; border-radius:10px; display:flex; flex-direction:column; gap:9px;">
@@ -791,8 +831,8 @@
         <input type="text" id="receiptNickInput" maxlength="8" placeholder="可选：留个 2~4 字临时小代号（如：老陈，留空则匿名）">
       </div>
       <div style="display:flex; flex-direction:column; gap:8px;">
-        <button class="primary" onclick="generateFullPackCode()">📤 生成我的作品集口令（发给朋友看图）</button>
-        <button onclick="generateReceiptCode()" style="border-color:var(--peer-blue); color:var(--peer-blue);">✨ 生成超短回传码（发回给拍摄者）</button>
+        <button class="primary" onclick="generateFullPackCode()">📤 生成我的作品集口令（只打包我拍的图）</button>
+        <button onclick="generateReceiptCode()" style="border-color:var(--peer-blue); color:var(--peer-blue);">✨ 生成超短回信码（发回给拍摄者）</button>
       </div>
       <textarea id="exportCodeBox" rows="3" readonly placeholder="点击上方按钮后，口令会出现在这里…"></textarea>
       <button onclick="copyExportBox()">📋 一键复制上方口令</button>
@@ -801,7 +841,7 @@
     <div style="background:var(--bg); padding:12px; border-radius:10px; display:flex; flex-direction:column; gap:9px;">
       <strong style="font-size:13.5px;">第二步：粘贴收到的口令（自动合并，不覆盖原有画廊）</strong>
       <textarea id="importCodeBox" rows="3" placeholder="长按粘贴朋友发来的 FOLIO_PACK:... 或 FOLIO_ACK:... 口令"></textarea>
-      <button class="primary" onclick="importOrMergeCode()">📥 导入好友作品 / 揭晓合并回传评价</button>
+      <button class="primary" onclick="importOrMergeCode()">📥 导入好友作品 / 揭晓合并回信</button>
     </div>
   </div>
 </div>
@@ -821,7 +861,6 @@ document.addEventListener('keydown', e => {
   }
 });
 
-// 紧凑 UTF-8 Base64 编解码（比 encodeURIComponent 缩短 70%）
 function toCompactB64(obj) {
   const bytes = new TextEncoder().encode(JSON.stringify(obj));
   let bin = '';
@@ -835,7 +874,6 @@ function fromCompactB64(str) {
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return JSON.parse(new TextDecoder().decode(bytes));
   } catch (e) {
-    // 兼容旧版 v1.3/v1.4 编码
     return JSON.parse(decodeURIComponent(escape(atob(str))));
   }
 }
@@ -844,6 +882,7 @@ function genRid() {
 }
 
 const SAMPLE_IDS = new Set(['p1', 'p2', 'p3', 'p4']);
+const DEFAULT_SERIES_IDS = new Set(['s_night', 's_warm', 's_unassigned']);
 const SERIES_COLORS = ['#C88A36', '#4A7B9D', '#4E7A5B', '#B85D6F', '#7B689B', '#8C6D46'];
 
 const CURATION_PROMPTS = [
@@ -874,13 +913,13 @@ function makeDemoSvg(bg1, bg2, sunColor, label) {
 
 const DEFAULT_DATA = {
   series: [
-    { id: 's_night', name: 'City 夜晚组图', color: '#4A7B9D' },
-    { id: 's_warm', name: '午后窗影日常', color: '#C88A36' },
-    { id: 's_unassigned', name: '随手试拍', color: '#8C857B' }
+    { id: 's_night', isDefault: true, name: 'City 夜晚组图', color: '#4A7B9D' },
+    { id: 's_warm', isDefault: true, name: '午后窗影日常', color: '#C88A36' },
+    { id: 's_unassigned', isDefault: true, name: '随手试拍', color: '#8C857B' }
   ],
   photos: [
     {
-      id: 'p1', isSample: true, title: '蓝调时刻的跨海大桥', seriesId: 's_night',
+      id: 'p1', isSample: true, isMine: false, title: '蓝调时刻的跨海大桥', seriesId: 's_night',
       img: makeDemoSvg('#13293D', '#2A5470', '#E09F3E', 'City Night #01'),
       camera: 'FUJIFILM X-E4', lens: '35mm f/1.4 · 1/60s · ISO 800',
       geoPrivacy: 'city', geoText: '青岛',
@@ -890,7 +929,7 @@ const DEFAULT_DATA = {
       comments: [{ rid: 'd1', nick: '同好', score: 4.9, factors: ['光影层次', '色彩质感'], text: '蓝调和桥灯的冷暖对比太干净了，暗部也没死黑。' }]
     },
     {
-      id: 'p2', isSample: true, title: '雨夜便利店门口', seriesId: 's_night',
+      id: 'p2', isSample: true, isMine: false, title: '雨夜便利店门口', seriesId: 's_night',
       img: makeDemoSvg('#0F172A', '#334155', '#38BDF8', 'City Night #02'),
       camera: 'Pixel 7', lens: '24mm f/1.85 · 1/50s · ISO 640',
       geoPrivacy: 'city', geoText: '上海',
@@ -900,7 +939,7 @@ const DEFAULT_DATA = {
       comments: [{ rid: 'd2', nick: '同好', score: 3.2, factors: ['构图克制'], text: '质感不错，不过画面里要是正好走过一个撑伞的人当视觉焦点就更绝了。' }]
     },
     {
-      id: 'p3', isSample: true, title: '三点半的百叶窗光斑', seriesId: 's_warm',
+      id: 'p3', isSample: true, isMine: false, title: '三点半的百叶窗光斑', seriesId: 's_warm',
       img: makeDemoSvg('#E6B87D', '#C97B4B', '#FFF3D6', 'Afternoon #01'),
       camera: 'FUJIFILM X-E4', lens: '50mm f/2.0 · 1/250s · ISO 200',
       geoPrivacy: 'hidden', geoText: '',
@@ -910,7 +949,7 @@ const DEFAULT_DATA = {
       comments: [{ rid: 'd3', nick: '同好', score: 4.8, factors: ['光影层次', '情绪到位'], text: '这张太有松弛感了，光斑切得刚刚好。' }]
     },
     {
-      id: 'p4', isSample: true, title: '老洋房天台长焦俯瞰', seriesId: 's_night',
+      id: 'p4', isSample: true, isMine: false, title: '老洋房天台长焦俯瞰', seriesId: 's_night',
       img: makeDemoSvg('#2B2D42', '#8D99AE', '#EF8354', 'City Night #03'),
       camera: 'FUJIFILM X-E4', lens: '200mm f/4.8 · 1/125s · ISO 400',
       geoPrivacy: 'friend_exact', geoText: '老洋房西侧消防楼梯 5F 平台',
@@ -922,7 +961,7 @@ const DEFAULT_DATA = {
   ]
 };
 
-let state = JSON.parse(localStorage.getItem('folio_v1_5_pub') || 'null') || structuredClone(DEFAULT_DATA);
+let state = JSON.parse(localStorage.getItem('folio_v1_6_pub') || 'null') || structuredClone(DEFAULT_DATA);
 let viewMode = 'compass';
 let activeSeriesId = 'ALL';
 let selectedPhotoId = state.photos[0]?.id || null;
@@ -930,16 +969,19 @@ let blindMode = false;
 let isEditingSelf = false;
 let pendingUploads = [];
 let allowEmptyNoteOnce = false;
-// 记录本次打开网页后用户本地新提交的打分，用于生成超短回传码
-let localSessionReviews = JSON.parse(localStorage.getItem('folio_v1_5_session_ack') || '[]');
+let localSessionReviews = JSON.parse(localStorage.getItem('folio_v1_6_session_ack') || '[]');
 
 function isSamplePhoto(photo) {
   return Boolean(photo.isSample || SAMPLE_IDS.has(photo.id));
 }
 
+function isMyOwnPhoto(photo) {
+  return Boolean(photo.isMine === true);
+}
+
 function saveState() {
-  localStorage.setItem('folio_v1_5_pub', JSON.stringify(state));
-  localStorage.setItem('folio_v1_5_session_ack', JSON.stringify(localSessionReviews));
+  localStorage.setItem('folio_v1_6_pub', JSON.stringify(state));
+  localStorage.setItem('folio_v1_6_session_ack', JSON.stringify(localSessionReviews));
 }
 
 function showToast(msg) {
@@ -998,14 +1040,18 @@ function getNodeCoords(photo) {
 
 function renderSeriesBar() {
   const bar = document.getElementById('seriesBar');
+  const hasRealPhotos = state.photos.some(p => !isSamplePhoto(p));
   let html = `<div class="series-pill ${activeSeriesId === 'ALL' ? 'active' : ''}" onclick="filterSeries('ALL')">全部 (${state.photos.length})</div>`;
+
   state.series.forEach(s => {
     const count = state.photos.filter(p => p.seriesId === s.id).length;
-    if (count > 0 || !state.photos.every(isSamplePhoto)) {
-      html += `<div class="series-pill ${activeSeriesId === s.id ? 'active' : ''}" onclick="filterSeries('${s.id}')">
-        <span class="dot" style="background:${s.color}"></span>${s.name} (${count})
-      </div>`;
-    }
+    const isDefaultFolder = Boolean(s.isDefault || DEFAULT_SERIES_IDS.has(s.id));
+    // 一旦有真实照片且自带默认文件夹里没有照片，自动隐藏空自带文件夹
+    if (hasRealPhotos && isDefaultFolder && count === 0) return;
+
+    html += `<div class="series-pill ${activeSeriesId === s.id ? 'active' : ''}" onclick="filterSeries('${s.id}')">
+      <span class="dot" style="background:${s.color}"></span>${s.name} (${count})
+    </div>`;
   });
   bar.innerHTML = html;
 }
@@ -1065,9 +1111,17 @@ function renderLeftView() {
   const filtered = activeSeriesId === 'ALL' ? state.photos : state.photos.filter(p => p.seriesId === activeSeriesId);
   grid.innerHTML = filtered.map(p => {
     const s = seriesMap[p.seriesId] || { name: '随手试拍', color: '#888' };
+    const geo = formatGeoInfo(p);
+    const paramSummary = [p.camera, p.lens].filter(Boolean).join(' · ');
     return `
       <div class="journal-card ${p.id === selectedPhotoId ? 'selected' : ''}" onclick="selectedPhotoId='${p.id}'; isEditingSelf=false; renderAll();">
-        <img src="${p.img}" alt="${p.title}" draggable="false">
+        <div class="journal-img-wrap">
+          <img src="${p.img}" alt="${p.title}" draggable="false">
+          <div class="journal-card-hud">
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${paramSummary}</span>
+            <span style="white-space:nowrap;">${geo.badge}</span>
+          </div>
+        </div>
         <div class="journal-card-body">
           <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px; color:var(--text-sub);">
             <span style="display:inline-flex; align-items:center; gap:4px;"><i style="width:7px;height:7px;border-radius:50%;background:${s.color};display:inline-block;"></i>${s.name}</span>
@@ -1092,6 +1146,7 @@ function renderDetail() {
   const seriesMap = Object.fromEntries(state.series.map(s => [s.id, s]));
   const sObj = seriesMap[photo.seriesId] || { name: '随手试拍' };
   const geo = formatGeoInfo(photo);
+  const mine = isMyOwnPhoto(photo);
 
   document.getElementById('detailImg').src = photo.img;
   document.getElementById('hudCameraLens').textContent = `${photo.camera || '本地相册'} · ${photo.lens || '标准参数'}`;
@@ -1107,10 +1162,16 @@ function renderDetail() {
   const peerAvg = getPeerAvg(photo);
   const gap = Math.abs(photo.selfScore - peerAvg).toFixed(1);
   document.getElementById('valSelf').textContent = blindMode ? '🙈' : photo.selfScore.toFixed(1);
-  document.getElementById('valPeer').textContent = peerAvg.toFixed(1);
+  document.getElementById('valPeer').textContent = photo.peerScores.length ? peerAvg.toFixed(1) : '待评';
   document.getElementById('barSelf').style.width = blindMode ? '50%' : `${(photo.selfScore / 5) * 100}%`;
-  document.getElementById('barPeer').style.width = `${(peerAvg / 5) * 100}%`;
-  document.getElementById('gapBadge').textContent = blindMode ? '盲评中（打分后揭晓）' : `审美视差 ${gap} 分`;
+  document.getElementById('barPeer').style.width = photo.peerScores.length ? `${(peerAvg / 5) * 100}%` : '0%';
+  document.getElementById('gapBadge').textContent = blindMode
+    ? '盲评中（打分后揭晓）'
+    : (photo.peerScores.length ? `审美视差 ${gap} 分` : '等待同好回信');
+
+  // 如果是作者本人上传的照片，禁止给自己打同好分/写评论；只有看别人作品或演示图时开放打分
+  document.getElementById('ownerSelfLockBox').style.display = mine ? 'block' : 'none';
+  document.getElementById('peerReviewFormBox').style.display = mine ? 'none' : 'block';
 
   const cList = document.getElementById('commentList');
   const validComments = (photo.comments || []).filter(c => (c.text && c.text.trim()) || (c.factors && c.factors.length));
@@ -1128,11 +1189,11 @@ function renderDetail() {
         </div>
       `;
       }).join('')
-    : `<div style="font-size:12.5px; color:var(--text-mute); text-align:center; padding:6px 0;">暂无文字反馈，点上方胶囊或写句观感一起提交吧</div>`;
+    : `<div style="font-size:12.5px; color:var(--text-mute); text-align:center; padding:6px 0;">${mine ? '暂未收到同好回信，点顶部「✉️ 暗房回信口令」发出作品吧' : '暂无文字反馈，点上方胶囊或写句观感一起提交吧'}</div>`;
 
   document.getElementById('selfEditBox').style.display = isEditingSelf ? 'flex' : 'none';
   document.getElementById('moodDisplayCard').style.display = isEditingSelf ? 'none' : 'flex';
-  document.getElementById('editToggleBtn').textContent = isEditingSelf ? '✕ 取消编辑' : '✎ 编辑手记/自评';
+  document.getElementById('editToggleBtn').textContent = isEditingSelf ? '✕ 取消编辑' : '✎ 编辑手记/参数/自评';
 }
 
 function toggleEditSelfMode(force) {
@@ -1141,6 +1202,8 @@ function toggleEditSelfMode(force) {
     const photo = state.photos.find(p => p.id === selectedPhotoId);
     if (!photo) return;
     document.getElementById('editTitleInput').value = photo.title;
+    document.getElementById('editCameraInput').value = photo.camera || '';
+    document.getElementById('editLensInput').value = photo.lens || '';
     document.getElementById('editSelfSlider').value = photo.selfScore;
     document.getElementById('editSliderLabel').textContent = photo.selfScore.toFixed(1) + ' ★';
     document.getElementById('editNoteInput').value = photo.note || '';
@@ -1156,13 +1219,15 @@ function toggleEditGeoInput() {
   const priv = document.getElementById('editGeoPrivacySelect').value;
   const input = document.getElementById('editGeoTextInput');
   input.style.display = priv === 'hidden' ? 'none' : 'block';
-  input.placeholder = priv === 'friend_exact' ? '手写密友可见机位（如：XX路天台5F）' : '填写城市名（如：上海）';
+  input.placeholder = priv === 'friend_exact' ? '手写密友可见机位（如：XX路天台5F）' : '填写城市名（如：熊本 · 阿苏）';
 }
 
 function saveSelfEdit() {
   const photo = state.photos.find(p => p.id === selectedPhotoId);
   if (!photo) return;
   photo.title = document.getElementById('editTitleInput').value.trim() || photo.title;
+  photo.camera = document.getElementById('editCameraInput').value.trim() || photo.camera;
+  photo.lens = document.getElementById('editLensInput').value.trim() || photo.lens;
   photo.selfScore = parseFloat(document.getElementById('editSelfSlider').value) || photo.selfScore;
   photo.seriesId = document.getElementById('editSeriesSelect').value;
   photo.note = document.getElementById('editNoteInput').value.trim();
@@ -1172,7 +1237,7 @@ function saveSelfEdit() {
   isEditingSelf = false;
   saveState();
   renderAll();
-  showToast('已更新拍摄手记与自评打分，罗盘已同步');
+  showToast('已更新手记、参数与自评打分');
 }
 
 function deleteCurrentPhoto() {
@@ -1196,6 +1261,11 @@ function fillQuickPeerComment(text) {
 function submitPeerReview() {
   const photo = state.photos.find(p => p.id === selectedPhotoId);
   if (!photo) return;
+  if (isMyOwnPhoto(photo)) {
+    showToast('自己上传的作品不能给自己刷同好分哦');
+    return;
+  }
+
   const score = parseFloat(document.getElementById('peerSlider').value);
   const text = document.getElementById('peerCommentInput').value.trim();
   const factors = [...document.querySelectorAll('#factorPool .factor-tag.picked')].map(el => el.textContent);
@@ -1207,7 +1277,6 @@ function submitPeerReview() {
     photo.comments.unshift(commentObj);
   }
 
-  // 记入本轮待回传队列（带防重短指纹 rid）
   localSessionReviews.push({
     i: photo.id,
     r: rid,
@@ -1225,7 +1294,7 @@ function submitPeerReview() {
     document.getElementById('blindBtn').classList.remove('active');
     showToast(`已投出 ${score.toFixed(1)}★，为你揭晓拍摄者自评分！`);
   } else {
-    showToast(`已记录 ${score.toFixed(1)}★ 评价，可在「漂流瓶口令接力」生成超短回传码！`);
+    showToast(`已记录 ${score.toFixed(1)}★ 评价，点「✉️ 暗房回信口令」生成超短回信！`);
   }
 
   saveState();
@@ -1267,7 +1336,7 @@ function updateLocationPlaceholder() {
   } else {
     input.style.display = 'block';
     label.textContent = '城市标签（默认仅展示城市名，原始 GPS 经纬度已自动剥离）';
-    input.placeholder = '例如：上海 或 东京';
+    input.placeholder = '例如：熊本 · 阿苏 或 上海';
   }
 }
 
@@ -1286,20 +1355,27 @@ async function handleFilesSelected(fileList) {
 }
 
 async function processSinglePhoto(file) {
-  let camera = '本地相册';
-  let lens = '光学自动解析';
+  let camera = '';
+  let lens = '';
+  let exifFound = false;
   let hasGps = false;
   try {
     if (window.exifr) {
-      const exif = await exifr.parse(file, ['Make', 'Model', 'FocalLength', 'FNumber', 'ExposureTime', 'ISO', 'latitude']);
+      const exif = await exifr.parse(file, true);
       if (exif) {
-        if (exif.Model) camera = [exif.Make, exif.Model].filter(Boolean).join(' ').trim();
+        if (exif.Model) {
+          camera = [exif.Make, exif.Model].filter(Boolean).join(' ').trim();
+          exifFound = true;
+        }
         const parts = [];
         if (exif.FocalLength) parts.push(`${Math.round(exif.FocalLength)}mm`);
         if (exif.FNumber) parts.push(`f/${exif.FNumber}`);
         if (exif.ExposureTime) parts.push(exif.ExposureTime < 1 ? `1/${Math.round(1/exif.ExposureTime)}s` : `${exif.ExposureTime}s`);
         if (exif.ISO) parts.push(`ISO ${exif.ISO}`);
-        if (parts.length) lens = parts.join(' · ');
+        if (parts.length) {
+          lens = parts.join(' · ');
+          exifFound = true;
+        }
         if (typeof exif.latitude === 'number') hasGps = true;
       }
     }
@@ -1327,8 +1403,9 @@ async function processSinglePhoto(file) {
           id: 'p_' + Date.now().toString(36) + '_' + genRid(),
           title: baseName,
           img: webpDataUrl,
-          camera,
-          lens,
+          camera: camera || '未含机身EXIF',
+          lens: lens || '可手动补填参数',
+          exifFound,
           hasGps,
           selfScore: 4.5,
           promptHint: randomPrompt,
@@ -1373,10 +1450,15 @@ function renderUploadPreview() {
             <input type="text" value="${item.title}" onchange="pendingUploads[${idx}].title=this.value" placeholder="给这一帧起个名字">
             <button class="danger-ghost" onclick="removePendingItem(${idx})" title="移除这张重新选">✕ 移除</button>
           </div>
-          <div style="font-size:11.5px; color:var(--text-sub);">
-            ${item.camera} · ${item.lens} ${item.hasGps ? '· 已剥离精确GPS' : ''}
+          <div style="font-size:11.5px; color:${item.exifFound ? 'var(--gold)' : 'var(--text-sub)'};">
+            ${item.exifFound ? '✓ 已读取 EXIF：' : '⚠️ 系统相册已剥离 EXIF（可直接修改下框补填）：'}
           </div>
         </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
+        <input type="text" value="${item.camera}" onchange="pendingUploads[${idx}].camera=this.value" placeholder="机身（如 SONY A7C2）">
+        <input type="text" value="${item.lens}" onchange="pendingUploads[${idx}].lens=this.value" placeholder="参数（如 35mm f/1.8）">
       </div>
 
       <div class="slider-row">
@@ -1414,7 +1496,7 @@ function confirmBatchImport() {
     const newName = document.getElementById('newSeriesNameInput').value.trim() || `新组图 ${state.series.length + 1}`;
     seriesId = 's_' + Date.now().toString(36);
     const color = SERIES_COLORS[state.series.length % SERIES_COLORS.length];
-    state.series.push({ id: seriesId, name: newName, color });
+    state.series.push({ id: seriesId, isDefault: false, name: newName, color });
   }
 
   const privacy = document.getElementById('geoPrivacySelect').value;
@@ -1426,6 +1508,7 @@ function confirmBatchImport() {
     userPhotosOnly.unshift({
       id: item.id,
       isSample: false,
+      isMine: true,
       title: item.title,
       seriesId,
       img: item.img,
@@ -1442,10 +1525,11 @@ function confirmBatchImport() {
 
   state.photos = userPhotosOnly;
   selectedPhotoId = state.photos[0].id;
+  activeSeriesId = 'ALL';
   saveState();
   closeModal('uploadModal');
   renderAll();
-  showToast(`已入库 ${pendingUploads.length} 张精选照片，演示示例已自动隐藏！`);
+  showToast(`已入库 ${pendingUploads.length} 张精选照片，空示例文件夹已自动收起！`);
 }
 
 function openShareModal() {
@@ -1456,20 +1540,21 @@ function openShareModal() {
 
 function generateFullPackCode() {
   try {
-    const realPhotos = state.photos.filter(p => !isSamplePhoto(p));
-    const exportPhotos = realPhotos.length > 0 ? realPhotos : state.photos;
+    // 优先打包自己上传的作品，避免把别人传来的图再原样转包回去
+    const myPhotos = state.photos.filter(p => !isSamplePhoto(p) && isMyOwnPhoto(p));
+    const fallbackReal = state.photos.filter(p => !isSamplePhoto(p));
+    const exportPhotos = myPhotos.length > 0 ? myPhotos : (fallbackReal.length > 0 ? fallbackReal : state.photos);
+
     const usedSeriesIds = new Set(exportPhotos.map(p => p.seriesId));
     const exportSeries = state.series.filter(s => usedSeriesIds.has(s.id));
 
     const payload = {
       series: exportSeries.length ? exportSeries : state.series,
-      photos: exportPhotos
+      photos: exportPhotos.map(p => ({ ...p, isMine: false }))
     };
     const code = 'FOLIO_PACK:' + toCompactB64(payload);
     document.getElementById('exportCodeBox').value = code;
-    showToast(realPhotos.length > 0
-      ? `已生成 ${realPhotos.length} 张作品集口令（已过滤示例图）`
-      : '已生成当前示例口令，点下方复制发微信！');
+    showToast(`已生成 ${exportPhotos.length} 张作品集口令，复制发给好友盲评！`);
   } catch (e) {
     showToast('照片较多，建议保留 1~4 张精选后再生成口令');
   }
@@ -1477,11 +1562,10 @@ function generateFullPackCode() {
 
 function generateReceiptCode() {
   const nick = (document.getElementById('receiptNickInput').value || '').trim().slice(0, 8);
-  // 过滤掉演示样片的评价，只打包本轮新增的真实评价
   const validReviews = localSessionReviews.filter(item => !SAMPLE_IDS.has(item.i));
 
   if (!validReviews.length) {
-    showToast('你还没有给好友的照片点「提交打分」哦，先去打分再生成回传码！');
+    showToast('你还没有给好友的照片点「提交打分」哦，先去打分再生成回信码！');
     return;
   }
 
@@ -1491,7 +1575,7 @@ function generateReceiptCode() {
   };
   const code = 'FOLIO_ACK:' + toCompactB64(compactAck);
   document.getElementById('exportCodeBox').value = code;
-  showToast(`超短回传码已生成（仅 ${code.length} 字符），复制发回给拍摄者即可！`);
+  showToast(`超短回信码已生成（仅 ${code.length} 字符），发回给拍摄者即可！`);
 }
 
 function copyExportBox() {
@@ -1518,16 +1602,16 @@ function importOrMergeCode() {
       const imported = fromCompactB64(raw.replace('FOLIO_PACK:', ''));
       if (imported.photos && imported.series) {
         const cleanPhotos = imported.photos.filter(p => !isSamplePhoto(p));
-        const incomingPhotos = cleanPhotos.length > 0 ? cleanPhotos : imported.photos;
+        const incomingPhotos = (cleanPhotos.length > 0 ? cleanPhotos : imported.photos)
+          .map(p => ({ ...p, isMine: false }));
 
-        // 保留用户自己原本的真实照片，采用“追加合并”而非整库覆盖
         const existingRealPhotos = state.photos.filter(p => !isSamplePhoto(p));
         const existingPhotoIds = new Set(existingRealPhotos.map(p => p.id));
 
         const existingSeriesIds = new Set(state.series.map(s => s.id));
         (imported.series || []).forEach(s => {
           if (!existingSeriesIds.has(s.id)) {
-            state.series.push(s);
+            state.series.push({ ...s, isDefault: false });
           }
         });
 
@@ -1541,7 +1625,6 @@ function importOrMergeCode() {
 
         state.photos = existingRealPhotos.length > 0 ? existingRealPhotos : incomingPhotos;
         selectedPhotoId = incomingPhotos[0]?.id || state.photos[0]?.id || null;
-        // 切换成新导入组图筛选，方便第一时间专注盲评好友作品
         if (incomingPhotos[0]?.seriesId) {
           activeSeriesId = incomingPhotos[0].seriesId;
         }
@@ -1564,7 +1647,6 @@ function importOrMergeCode() {
       let mergedCount = 0;
       let duplicateSkipped = 0;
 
-      // 支持 v1.5 紧凑回执格式 { n, v: [{ i, r, s, f, t }] }
       if (decoded && Array.isArray(decoded.v)) {
         const nick = (decoded.n || '').trim();
         decoded.v.forEach(item => {
@@ -1590,7 +1672,6 @@ function importOrMergeCode() {
           mergedCount++;
         });
       } else if (Array.isArray(decoded)) {
-        // 兼容 v1.4 旧版数组回执
         decoded.forEach(u => {
           if (SAMPLE_IDS.has(u.id)) return;
           const target = state.photos.find(p => p.id === u.id);
@@ -1608,14 +1689,14 @@ function importOrMergeCode() {
       closeModal('shareModal');
       renderAll();
       if (mergedCount > 0) {
-        showToast(`成功揭晓合并 ${mergedCount} 条新评价！`);
+        showToast(`暗房显影成功！已合并 ${mergedCount} 条新评价！`);
       } else if (duplicateSkipped > 0) {
-        showToast('这条回传码已经合并过了，已自动防止重复算分');
+        showToast('这封回信已经显影合并过了，已自动防重');
       } else {
         showToast('未检测到匹配的本地作品（请确认已导入对应组图）');
       }
     } catch (e) {
-      showToast('回传码解析失败，请确认复制完整');
+      showToast('回信码解析失败，请确认复制完整');
     }
   } else {
     showToast('请粘贴有效的 FOLIO_PACK 或 FOLIO_ACK 口令');
@@ -1630,7 +1711,7 @@ function resetDemoData() {
   isEditingSelf = false;
   saveState();
   renderAll();
-  showToast('已恢复初始演示照片');
+  showToast('已恢复初始演示照片与示例组图');
 }
 
 function renderAll() {
