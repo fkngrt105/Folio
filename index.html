@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>暗房回信 · Folio v1.6 — 选片手记与异步盲评</title>
+<title>暗房回信 · Folio v1.7 — 选片手记与异步盲评</title>
 <script src="https://cdn.jsdelivr.net/npm/exifr/dist/lite.umd.js"></script>
 <style>
   :root {
@@ -555,6 +555,16 @@
     margin-top: 8px;
   }
 
+  .relay-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 13px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
   @media (max-width: 640px) {
     header { padding: 10px 12px; }
     .toolbar { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -587,12 +597,12 @@
 <header>
   <div class="brand">
     <h1>暗房回信 · Folio</h1>
-    <span>v1.6 选片手记与异步盲评</span>
+    <span>v1.7 选片手记与异步盲评</span>
   </div>
   <div class="toolbar">
     <button class="primary" onclick="openUploadModal()">+ 挑片入库</button>
     <button id="blindBtn" onclick="toggleBlindMode()">🙈 盲评：关</button>
-    <button onclick="openShareModal()">✉️ 暗房回信口令</button>
+    <button onclick="openShareModal()">✉️ 暗房底片与回信</button>
     <button onclick="resetDemoData()" title="恢复演示样本">↺ 示例</button>
   </div>
 </header>
@@ -720,12 +730,10 @@
           </div>
         </div>
 
-        <!-- 自己上传的作品：禁止给自己刷同好分/刷评论 -->
         <div id="ownerSelfLockBox" class="owner-lock-notice" style="display:none;">
-          🔒 这是你本人上传的作品（仅可点上方「✎ 编辑手记/参数/自评」修改自评分，不能给自己刷同好评价；生成口令发给同好后，粘贴他们的回信即可在此查看真实打分）。
+          🔒 这是你本人上传的作品（点上方「✎ 编辑手记/参数/自评」可改自评分；导出 .folio 底片文件发给同好，粘贴他们的短回信码即可在此显影真实打分）。
         </div>
 
-        <!-- 好友/示例作品：开放同好盲评打分与评论 -->
         <div id="peerReviewFormBox" style="margin-top:11px; padding-top:10px; border-top:1px dashed #DCE2E8;">
           <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:4px;">
             <span style="color:var(--text-sub);">结合画面与拍摄者手记，给出你的直觉打分：</span>
@@ -758,7 +766,7 @@
 </main>
 
 <footer class="brand-footer">
-  暗房回信 · Folio v1.6 · 慢半拍异步盲评，照片不上传任何公共服务器
+  暗房回信 · Folio v1.7 · 轻量底片包与超短回信，不卡聊天软件、不上传公共服务器
 </footer>
 
 <div class="modal-backdrop" id="uploadModal">
@@ -772,7 +780,7 @@
       <div style="font-size:24px; margin-bottom:4px;">📷</div>
       <div style="font-size:14px; font-weight:600;">点击挑选照片（支持单张或多选，随时可删重挑）</div>
       <div style="font-size:12px; color:var(--text-sub); margin-top:4px; line-height:1.45;">
-        💡 手机端若从系统「文件」选原图可自动读取相机型号与参数；从云相册选图系统会抹除 EXIF，也可在下方手动补填
+        💡 手机端若从系统「文件」选原图可自动读取相机参数；从相册选图系统会剥离 EXIF，也可在下方手动补填
       </div>
       <input type="file" id="fileInput" accept="image/*" multiple style="display:none" onchange="handleFilesSelected(this.files)">
     </div>
@@ -818,30 +826,38 @@
 <div class="modal-backdrop" id="shareModal">
   <div class="modal">
     <h2>
-      <span>✉️ 暗房回信口令接力</span>
+      <span>✉️ 暗房底片包与超短回信</span>
       <button onclick="closeModal('shareModal')" style="min-width:40px;">✕</button>
     </h2>
-    <p style="font-size:12.5px; color:var(--text-sub);">
-      像胶片送暗房冲扫一样，发出底片口令邀同好盲评，攒齐大家的超短回信再一次性显影揭晓！
+    <p style="font-size:12.5px; color:var(--text-sub); line-height:1.5;">
+      为避免几万字图片文本把微信 / Telegram 输入框卡死，<strong>发图改用轻量 <code>.folio</code> 底片文件</strong>直接当文件发送；<strong>朋友回信</strong>不含图片，依然保持两百字以内的超短口令秒发！
     </p>
 
-    <div style="background:var(--bg); padding:12px; border-radius:10px; display:flex; flex-direction:column; gap:9px;">
-      <strong style="font-size:13.5px;">第一步：生成口令发到微信</strong>
-      <div style="display:flex; gap:8px; align-items:center;">
-        <input type="text" id="receiptNickInput" maxlength="8" placeholder="可选：留个 2~4 字临时小代号（如：老陈，留空则匿名）">
+    <!-- 模块 1：拍摄者发图（文件传输，永不卡死 IM） -->
+    <div class="relay-card">
+      <strong style="font-size:13.5px;">📤 拍摄者发图：导出暗房底片文件（.folio）</strong>
+      <div style="font-size:12px; color:var(--text-sub);" id="exportScopeHint">
+        当前将导出你上传的全部精选照片（可在主界面先点选某个组图标签，实现只发单个影集）
       </div>
       <div style="display:flex; flex-direction:column; gap:8px;">
-        <button class="primary" onclick="generateFullPackCode()">📤 生成我的作品集口令（只打包我拍的图）</button>
-        <button onclick="generateReceiptCode()" style="border-color:var(--peer-blue); color:var(--peer-blue);">✨ 生成超短回信码（发回给拍摄者）</button>
+        <button class="primary" onclick="downloadFolioPackFile()">📦 下载底片包（直接微信/TG发文件给朋友）</button>
+        <button onclick="document.getElementById('folioFileInput').click()">📂 导入朋友发来的 .folio 底片文件</button>
+        <input type="file" id="folioFileInput" accept=".folio,.json,application/json,text/plain" style="display:none" onchange="handleImportFolioFile(this.files[0])">
       </div>
-      <textarea id="exportCodeBox" rows="3" readonly placeholder="点击上方按钮后，口令会出现在这里…"></textarea>
-      <button onclick="copyExportBox()">📋 一键复制上方口令</button>
     </div>
 
-    <div style="background:var(--bg); padding:12px; border-radius:10px; display:flex; flex-direction:column; gap:9px;">
-      <strong style="font-size:13.5px;">第二步：粘贴收到的口令（自动合并，不覆盖原有画廊）</strong>
-      <textarea id="importCodeBox" rows="3" placeholder="长按粘贴朋友发来的 FOLIO_PACK:... 或 FOLIO_ACK:... 口令"></textarea>
-      <button class="primary" onclick="importOrMergeCode()">📥 导入好友作品 / 揭晓合并回信</button>
+    <!-- 模块 2：同好回信与拍摄者显影（超短纯文本口令，约 200 字符） -->
+    <div class="relay-card">
+      <strong style="font-size:13.5px;">✨ 同好回信 & 显影揭晓（超短文本口令）</strong>
+      <input type="text" id="receiptNickInput" maxlength="8" placeholder="可选：留个 2~4 字小代号（如：老陈，留空则匿名）">
+      <button onclick="generateReceiptCode()" style="border-color:var(--peer-blue); color:var(--peer-blue);">✨ 生成超短回信码（不含图片，约 200 字）</button>
+      <textarea id="exportCodeBox" rows="2" readonly placeholder="打分后点上方按钮，超短回信码会出现在这里…"></textarea>
+      <button onclick="copyExportBox()">📋 一键复制超短回信码</button>
+
+      <div style="border-top:1px dashed var(--border); padding-top:9px; margin-top:2px; display:flex; flex-direction:column; gap:8px;">
+        <textarea id="importCodeBox" rows="2" placeholder="粘贴朋友发回的 FOLIO_ACK:... 超短回信码（也兼容旧版口令）"></textarea>
+        <button class="primary" onclick="importOrMergeCode()">📥 显影合并评价</button>
+      </div>
     </div>
   </div>
 </div>
@@ -961,7 +977,16 @@ const DEFAULT_DATA = {
   ]
 };
 
-let state = JSON.parse(localStorage.getItem('folio_v1_6_pub') || 'null') || structuredClone(DEFAULT_DATA);
+function loadInitialState() {
+  const v17 = localStorage.getItem('folio_v1_7_pub');
+  if (v17) return JSON.parse(v17);
+  // 自动迁移 v1.6 数据，避免更新后重传
+  const v16 = localStorage.getItem('folio_v1_6_pub');
+  if (v16) return JSON.parse(v16);
+  return structuredClone(DEFAULT_DATA);
+}
+
+let state = loadInitialState();
 let viewMode = 'compass';
 let activeSeriesId = 'ALL';
 let selectedPhotoId = state.photos[0]?.id || null;
@@ -969,7 +994,7 @@ let blindMode = false;
 let isEditingSelf = false;
 let pendingUploads = [];
 let allowEmptyNoteOnce = false;
-let localSessionReviews = JSON.parse(localStorage.getItem('folio_v1_6_session_ack') || '[]');
+let localSessionReviews = JSON.parse(localStorage.getItem('folio_v1_7_session_ack') || localStorage.getItem('folio_v1_6_session_ack') || '[]');
 
 function isSamplePhoto(photo) {
   return Boolean(photo.isSample || SAMPLE_IDS.has(photo.id));
@@ -980,15 +1005,15 @@ function isMyOwnPhoto(photo) {
 }
 
 function saveState() {
-  localStorage.setItem('folio_v1_6_pub', JSON.stringify(state));
-  localStorage.setItem('folio_v1_6_session_ack', JSON.stringify(localSessionReviews));
+  localStorage.setItem('folio_v1_7_pub', JSON.stringify(state));
+  localStorage.setItem('folio_v1_7_session_ack', JSON.stringify(localSessionReviews));
 }
 
 function showToast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg;
   el.classList.add('show');
-  setTimeout(() => el.classList.remove('show'), 2900);
+  setTimeout(() => el.classList.remove('show'), 3200);
 }
 
 function formatGeoInfo(photo) {
@@ -1046,7 +1071,6 @@ function renderSeriesBar() {
   state.series.forEach(s => {
     const count = state.photos.filter(p => p.seriesId === s.id).length;
     const isDefaultFolder = Boolean(s.isDefault || DEFAULT_SERIES_IDS.has(s.id));
-    // 一旦有真实照片且自带默认文件夹里没有照片，自动隐藏空自带文件夹
     if (hasRealPhotos && isDefaultFolder && count === 0) return;
 
     html += `<div class="series-pill ${activeSeriesId === s.id ? 'active' : ''}" onclick="filterSeries('${s.id}')">
@@ -1169,7 +1193,6 @@ function renderDetail() {
     ? '盲评中（打分后揭晓）'
     : (photo.peerScores.length ? `审美视差 ${gap} 分` : '等待同好回信');
 
-  // 如果是作者本人上传的照片，禁止给自己打同好分/写评论；只有看别人作品或演示图时开放打分
   document.getElementById('ownerSelfLockBox').style.display = mine ? 'block' : 'none';
   document.getElementById('peerReviewFormBox').style.display = mine ? 'none' : 'block';
 
@@ -1189,7 +1212,7 @@ function renderDetail() {
         </div>
       `;
       }).join('')
-    : `<div style="font-size:12.5px; color:var(--text-mute); text-align:center; padding:6px 0;">${mine ? '暂未收到同好回信，点顶部「✉️ 暗房回信口令」发出作品吧' : '暂无文字反馈，点上方胶囊或写句观感一起提交吧'}</div>`;
+    : `<div style="font-size:12.5px; color:var(--text-mute); text-align:center; padding:6px 0;">${mine ? '暂未收到同好回信，点顶部「✉️ 暗房底片与回信」导出底片文件吧' : '暂无文字反馈，点上方胶囊或写句观感一起提交吧'}</div>`;
 
   document.getElementById('selfEditBox').style.display = isEditingSelf ? 'flex' : 'none';
   document.getElementById('moodDisplayCard').style.display = isEditingSelf ? 'none' : 'flex';
@@ -1294,7 +1317,7 @@ function submitPeerReview() {
     document.getElementById('blindBtn').classList.remove('active');
     showToast(`已投出 ${score.toFixed(1)}★，为你揭晓拍摄者自评分！`);
   } else {
-    showToast(`已记录 ${score.toFixed(1)}★ 评价，点「✉️ 暗房回信口令」生成超短回信！`);
+    showToast(`已记录 ${score.toFixed(1)}★ 评价，点「✉️ 暗房底片与回信」生成超短回信码！`);
   }
 
   saveState();
@@ -1529,35 +1552,127 @@ function confirmBatchImport() {
   saveState();
   closeModal('uploadModal');
   renderAll();
-  showToast(`已入库 ${pendingUploads.length} 张精选照片，空示例文件夹已自动收起！`);
+  showToast(`已入库 ${pendingUploads.length} 张精选照片！`);
 }
 
 function openShareModal() {
   document.getElementById('exportCodeBox').value = '';
   document.getElementById('importCodeBox').value = '';
+  document.getElementById('folioFileInput').value = '';
+
+  const seriesMap = Object.fromEntries(state.series.map(s => [s.id, s.name]));
+  const hint = document.getElementById('exportScopeHint');
+  if (activeSeriesId !== 'ALL') {
+    const sName = seriesMap[activeSeriesId] || '当前影集';
+    const cnt = state.photos.filter(p => !isSamplePhoto(p) && p.seriesId === activeSeriesId).length;
+    hint.textContent = `当前筛选影集：「${sName}」（共 ${cnt} 张），点击下载将只打包这一组！`;
+  } else {
+    const cnt = state.photos.filter(p => !isSamplePhoto(p)).length;
+    hint.textContent = `当前筛选：全部精选照片（共 ${cnt} 张）；若只想发单个影集，先在主界面点选对应文件夹再导出。`;
+  }
   document.getElementById('shareModal').classList.add('open');
 }
 
-function generateFullPackCode() {
-  try {
-    // 优先打包自己上传的作品，避免把别人传来的图再原样转包回去
-    const myPhotos = state.photos.filter(p => !isSamplePhoto(p) && isMyOwnPhoto(p));
-    const fallbackReal = state.photos.filter(p => !isSamplePhoto(p));
-    const exportPhotos = myPhotos.length > 0 ? myPhotos : (fallbackReal.length > 0 ? fallbackReal : state.photos);
-
-    const usedSeriesIds = new Set(exportPhotos.map(p => p.seriesId));
-    const exportSeries = state.series.filter(s => usedSeriesIds.has(s.id));
-
-    const payload = {
-      series: exportSeries.length ? exportSeries : state.series,
-      photos: exportPhotos.map(p => ({ ...p, isMine: false }))
-    };
-    const code = 'FOLIO_PACK:' + toCompactB64(payload);
-    document.getElementById('exportCodeBox').value = code;
-    showToast(`已生成 ${exportPhotos.length} 张作品集口令，复制发给好友盲评！`);
-  } catch (e) {
-    showToast('照片较多，建议保留 1~4 张精选后再生成口令');
+function downloadFolioPackFile() {
+  let candidates = state.photos.filter(p => !isSamplePhoto(p));
+  if (activeSeriesId !== 'ALL') {
+    candidates = candidates.filter(p => p.seriesId === activeSeriesId);
   }
+  const myOnly = candidates.filter(p => isMyOwnPhoto(p));
+  const exportPhotos = myOnly.length > 0 ? myOnly : (candidates.length > 0 ? candidates : state.photos);
+
+  if (!exportPhotos.length) {
+    showToast('当前没有可导出的照片哦');
+    return;
+  }
+
+  const usedSeriesIds = new Set(exportPhotos.map(p => p.seriesId));
+  const exportSeries = state.series.filter(s => usedSeriesIds.has(s.id));
+
+  const payload = {
+    type: 'FOLIO_PACK_V1',
+    exportedAt: new Date().toISOString(),
+    series: exportSeries.length ? exportSeries : state.series,
+    photos: exportPhotos.map(p => ({ ...p, isMine: false }))
+  };
+
+  const jsonStr = JSON.stringify(payload);
+  const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+
+  const seriesLabel = activeSeriesId !== 'ALL'
+    ? (exportSeries[0]?.name || '精选组图')
+    : '暗房底片集';
+  const fileName = `${seriesLabel}_${exportPhotos.length}张.folio`;
+
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+  showToast(`已生成底片文件「${fileName}」（${Math.round(jsonStr.length / 1024)} KB），直接发文件到微信或 TG 即可！`);
+}
+
+function applyImportedPackObject(imported) {
+  if (!imported || !imported.photos || !imported.series) {
+    throw new Error('Invalid pack format');
+  }
+  const cleanPhotos = imported.photos.filter(p => !isSamplePhoto(p));
+  const incomingPhotos = (cleanPhotos.length > 0 ? cleanPhotos : imported.photos)
+    .map(p => ({ ...p, isMine: false }));
+
+  const existingRealPhotos = state.photos.filter(p => !isSamplePhoto(p));
+  const existingPhotoIds = new Set(existingRealPhotos.map(p => p.id));
+
+  const existingSeriesIds = new Set(state.series.map(s => s.id));
+  (imported.series || []).forEach(s => {
+    if (!existingSeriesIds.has(s.id)) {
+      state.series.push({ ...s, isDefault: false });
+    }
+  });
+
+  let addedCount = 0;
+  incomingPhotos.forEach(p => {
+    if (!existingPhotoIds.has(p.id)) {
+      existingRealPhotos.unshift(p);
+      addedCount++;
+    }
+  });
+
+  state.photos = existingRealPhotos.length > 0 ? existingRealPhotos : incomingPhotos;
+  selectedPhotoId = incomingPhotos[0]?.id || state.photos[0]?.id || null;
+  if (incomingPhotos[0]?.seriesId) {
+    activeSeriesId = incomingPhotos[0].seriesId;
+  }
+  blindMode = true;
+  document.getElementById('blindBtn').textContent = '🙈 盲评：开';
+  document.getElementById('blindBtn').classList.add('active');
+  saveState();
+  closeModal('shareModal');
+  renderAll();
+  showToast(addedCount > 0
+    ? `已接入 ${addedCount} 张好友底片（保留了你原有的画廊），请凭直觉盲评！`
+    : '已切换至该组好友底片，请凭直觉盲评！');
+}
+
+function handleImportFolioFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const text = (e.target.result || '').trim();
+      const imported = text.startsWith('FOLIO_PACK:')
+        ? fromCompactB64(text.replace('FOLIO_PACK:', ''))
+        : JSON.parse(text);
+      applyImportedPackObject(imported);
+    } catch (err) {
+      showToast('底片文件解析失败，请确认选择的是正确的 .folio 文件');
+    }
+  };
+  reader.readAsText(file);
 }
 
 function generateReceiptCode() {
@@ -1575,13 +1690,13 @@ function generateReceiptCode() {
   };
   const code = 'FOLIO_ACK:' + toCompactB64(compactAck);
   document.getElementById('exportCodeBox').value = code;
-  showToast(`超短回信码已生成（仅 ${code.length} 字符），发回给拍摄者即可！`);
+  showToast(`超短回信码已生成（仅 ${code.length} 字符，不含图片），微信/TG 秒发！`);
 }
 
 function copyExportBox() {
   const box = document.getElementById('exportCodeBox');
   if (!box.value.trim()) {
-    showToast('请先点击上方按钮生成口令');
+    showToast('请先点击上方按钮生成回信码');
     return;
   }
   box.select();
@@ -1589,9 +1704,9 @@ function copyExportBox() {
   try {
     document.execCommand('copy');
     navigator.clipboard?.writeText(box.value);
-    showToast('已复制到剪贴板，快去微信粘贴吧！');
+    showToast('已复制超短回信码，快去聊天软件粘贴吧！');
   } catch (e) {
-    showToast('已全选口令，请长按文本框点击“复制”');
+    showToast('已全选回信码，请长按文本框点击“复制”');
   }
 }
 
@@ -1600,44 +1715,7 @@ function importOrMergeCode() {
   if (raw.startsWith('FOLIO_PACK:')) {
     try {
       const imported = fromCompactB64(raw.replace('FOLIO_PACK:', ''));
-      if (imported.photos && imported.series) {
-        const cleanPhotos = imported.photos.filter(p => !isSamplePhoto(p));
-        const incomingPhotos = (cleanPhotos.length > 0 ? cleanPhotos : imported.photos)
-          .map(p => ({ ...p, isMine: false }));
-
-        const existingRealPhotos = state.photos.filter(p => !isSamplePhoto(p));
-        const existingPhotoIds = new Set(existingRealPhotos.map(p => p.id));
-
-        const existingSeriesIds = new Set(state.series.map(s => s.id));
-        (imported.series || []).forEach(s => {
-          if (!existingSeriesIds.has(s.id)) {
-            state.series.push({ ...s, isDefault: false });
-          }
-        });
-
-        let addedCount = 0;
-        incomingPhotos.forEach(p => {
-          if (!existingPhotoIds.has(p.id)) {
-            existingRealPhotos.unshift(p);
-            addedCount++;
-          }
-        });
-
-        state.photos = existingRealPhotos.length > 0 ? existingRealPhotos : incomingPhotos;
-        selectedPhotoId = incomingPhotos[0]?.id || state.photos[0]?.id || null;
-        if (incomingPhotos[0]?.seriesId) {
-          activeSeriesId = incomingPhotos[0].seriesId;
-        }
-        blindMode = true;
-        document.getElementById('blindBtn').textContent = '🙈 盲评：开';
-        document.getElementById('blindBtn').classList.add('active');
-        saveState();
-        closeModal('shareModal');
-        renderAll();
-        showToast(addedCount > 0
-          ? `已接入 ${addedCount} 张好友作品（保留了你原有的画廊），请凭直觉盲评！`
-          : '已切换至该组好友作品，请凭直觉盲评！');
-      }
+      applyImportedPackObject(imported);
     } catch (e) {
       showToast('组图口令解析失败，请确认复制完整');
     }
@@ -1693,13 +1771,13 @@ function importOrMergeCode() {
       } else if (duplicateSkipped > 0) {
         showToast('这封回信已经显影合并过了，已自动防重');
       } else {
-        showToast('未检测到匹配的本地作品（请确认已导入对应组图）');
+        showToast('未检测到匹配的本地作品（请确认已导入对应底片）');
       }
     } catch (e) {
       showToast('回信码解析失败，请确认复制完整');
     }
   } else {
-    showToast('请粘贴有效的 FOLIO_PACK 或 FOLIO_ACK 口令');
+    showToast('请粘贴有效的 FOLIO_ACK 回信码');
   }
 }
 
