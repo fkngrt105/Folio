@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>暗房回信 · Folio v2.0 — 选片手记与异步盲评</title>
+  <title>暗房回信 · Folio v2.2 — 选片手记、异步盲评与公共展厅</title>
   <style>
     :root {
       --bg: #F6F5F2;
@@ -46,6 +46,128 @@
       pointer-events: none;
     }
 
+    /* =================================================================
+       1. 5.5 秒入场显影契约仪式（Onboarding Ritual Overlay）
+       ================================================================= */
+    .ritual-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: radial-gradient(circle at 50% 35%, #23201D 0%, #12100E 100%);
+      color: #F6EFE2;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 1;
+      transition: opacity 0.85s ease;
+    }
+    .ritual-overlay.visible {
+      display: flex;
+    }
+    .ritual-overlay.fading {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .ritual-paper {
+      max-width: 540px;
+      width: 100%;
+      background: rgba(34, 31, 28, 0.88);
+      border: 1px solid rgba(229, 181, 103, 0.28);
+      border-radius: 18px;
+      padding: 26px 24px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      animation: paperDevelop 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes paperDevelop {
+      0% { opacity: 0; filter: blur(6px); transform: translateY(10px) scale(0.985); }
+      100% { opacity: 1; filter: blur(0); transform: translateY(0) scale(1); }
+    }
+    .ritual-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #E5B567;
+      letter-spacing: 1px;
+      font-weight: 600;
+    }
+    .ritual-title {
+      font-size: 21px;
+      font-weight: 700;
+      color: #FFF9EE;
+      letter-spacing: 0.5px;
+    }
+    .ritual-vow-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 560px) {
+      .ritual-vow-grid { grid-template-columns: 1fr; }
+    }
+    .ritual-vow-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 12px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ritual-vow-card h4 {
+      font-size: 13.5px;
+      color: #E5B567;
+    }
+    .ritual-vow-card p {
+      font-size: 12.5px;
+      color: #D7CFC2;
+      line-height: 1.6;
+    }
+    .ritual-safety-note {
+      background: rgba(200, 138, 54, 0.1);
+      border-left: 3px solid #E5B567;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #E3DACB;
+      line-height: 1.6;
+    }
+    .ritual-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 2px;
+    }
+    .ritual-progress-wrap {
+      flex: 1;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .ritual-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #E5B567;
+      transition: width 5.5s linear;
+    }
+    .ritual-enter-btn {
+      background: #E5B567;
+      color: #1C1915;
+      border: none;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 7px 14px;
+      min-height: 34px;
+      border-radius: 99px;
+      cursor: pointer;
+    }
+
     .guest-banner {
       background: #23211E;
       color: #F6EFE2;
@@ -73,9 +195,19 @@
       align-items: center;
       justify-content: space-between;
     }
-    .brand { display: flex; align-items: baseline; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .brand h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.4px; }
-    .brand span { font-size: 12px; color: var(--text-sub); }
+    .brand span.ver { font-size: 12px; color: var(--text-sub); }
+    .ethos-pill {
+      font-size: 11.5px;
+      padding: 3px 9px;
+      min-height: 26px;
+      border-radius: 99px;
+      background: #FAF3E6;
+      border: 1px solid #E5CFA8;
+      color: #8A5A19;
+      cursor: pointer;
+    }
 
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     button {
@@ -109,6 +241,14 @@
       background: var(--gold);
       border-color: var(--gold);
       color: #FFF;
+    }
+    button.spotlight-nav-btn {
+      background: #1F1D1A;
+      color: #F4E6CC;
+      border-color: #1F1D1A;
+    }
+    button.spotlight-nav-btn:hover {
+      background: #332F2A;
     }
     button.danger-ghost {
       color: var(--danger);
@@ -247,9 +387,7 @@
       position: absolute; top: -4px; left: -4px; width: 11px; height: 11px; border-radius: 50%; border: 2px solid #FFF;
     }
 
-    /* =================================================================
-       手记卡片网格（纯净画面 + 下方大字号短胶囊）
-       ================================================================= */
+    /* 手记卡片网格 */
     .journal-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
@@ -274,6 +412,17 @@
       background: #1C1B19;
     }
     .journal-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .public-ribbon {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(28, 27, 25, 0.82);
+      color: #F4D59A;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      backdrop-filter: blur(4px);
+    }
     .journal-card-body { padding: 12px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
     .journal-quote {
       font-size: 13px; color: var(--text-sub);
@@ -292,7 +441,6 @@
       height: fit-content;
     }
 
-    /* 纯净零遮挡主图框 */
     .preview-box {
       position: relative;
       width: 100%;
@@ -317,9 +465,7 @@
       background: transparent;
     }
 
-    /* =================================================================
-       方案 D 放大清晰版：画框外大字号浓缩短胶囊 + 点击弹出完整气泡
-       ================================================================= */
+    /* 大字号浓缩短胶囊 + 弹出完整参数气泡 */
     .meta-capsule-dock {
       display: flex;
       flex-direction: column;
@@ -346,14 +492,8 @@
       gap: 5px;
       transition: all 0.15s ease;
     }
-    .meta-pill:hover {
-      background: #EAE6DC;
-    }
-    .meta-pill.active {
-      background: var(--accent);
-      color: #FFF;
-      border-color: var(--accent);
-    }
+    .meta-pill:hover { background: #EAE6DC; }
+    .meta-pill.active { background: var(--accent); color: #FFF; border-color: var(--accent); }
     .meta-pill.card-mini {
       font-size: 12px;
       padding: 4px 10px;
@@ -372,9 +512,7 @@
       box-shadow: 0 6px 18px rgba(0,0,0,0.12);
       animation: popFade 0.16s ease;
     }
-    .meta-popover.show {
-      display: block;
-    }
+    .meta-popover.show { display: block; }
     @keyframes popFade {
       from { opacity: 0; transform: translateY(-4px); }
       to { opacity: 1; transform: translateY(0); }
@@ -536,6 +674,173 @@
       height: 28px;
     }
 
+    .checkbox-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      background: #FAF6EE;
+      border: 1px solid #E7D8BC;
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text-main);
+    }
+    .checkbox-card input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    /* =================================================================
+       2. 暗房聚光灯 · 公共展厅（Public Spotlight Gallery）
+       ================================================================= */
+    .spotlight-shell {
+      display: none;
+      flex: 1;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 16px 34px;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .spotlight-shell.open {
+      display: flex;
+    }
+    .spotlight-top-bar {
+      background: #1C1A17;
+      color: #F6EFE2;
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+    }
+    .spotlight-stage-card {
+      background: #161513;
+      color: #F4EFE6;
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+      transition: background 0.65s ease, box-shadow 0.65s ease;
+    }
+    .spotlight-stage-card.lit {
+      background: radial-gradient(circle at 50% 18%, #2C2720 0%, #181614 100%);
+      box-shadow: 0 20px 60px rgba(200, 138, 54, 0.22);
+    }
+    .spotlight-frame {
+      position: relative;
+      width: 100%;
+      max-height: 540px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0D0C0B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .spotlight-frame img {
+      max-width: 100%;
+      max-height: 540px;
+      object-fit: contain;
+      display: block;
+    }
+    .spotlight-pill {
+      font-size: 12.5px;
+      padding: 5px 12px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #E7DFD2;
+    }
+    .spotlight-note-box {
+      background: rgba(255, 255, 255, 0.05);
+      border-left: 3px solid #E5B567;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.65;
+      color: #EFE9DD;
+    }
+    .spotlight-blind-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px dashed rgba(229, 181, 103, 0.35);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .spotlight-lit-box {
+      background: rgba(229, 181, 103, 0.09);
+      border: 1px solid rgba(229, 181, 103, 0.32);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: popFade 0.4s ease;
+    }
+    .spotlight-thumbs {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 4px 2px 8px;
+    }
+    .sp-thumb {
+      flex-shrink: 0;
+      width: 76px;
+      height: 58px;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      cursor: pointer;
+      opacity: 0.65;
+      transition: all 0.2s ease;
+    }
+    .sp-thumb.active {
+      border-color: var(--gold);
+      opacity: 1;
+      transform: translateY(-2px);
+    }
+    .sp-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* 历史分享卷宗列表 */
+    .roll-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+    .roll-history-item {
+      background: #FAF9F6;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .roll-history-item.revoked {
+      opacity: 0.62;
+      background: #F2F0EC;
+    }
+
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(20, 19, 18, 0.48); backdrop-filter: blur(4px);
       display: none; align-items: center; justify-content: center; padding: 12px; z-index: 100;
@@ -614,7 +919,7 @@
     @media (max-width: 640px) {
       header { padding: 10px 12px; }
       .toolbar { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-      .toolbar button { width: 100%; min-height: 42px; font-size: 13.5px; }
+      .toolbar button { width: 100%; min-height: 42px; font-size: 13px; }
       .series-geo-grid { grid-template-columns: 1fr; }
       .peer-input-row { flex-direction: column; }
       .peer-input-row button { width: 100%; min-height: 42px; }
@@ -640,6 +945,34 @@
 </head>
 <body>
 
+  <!-- 5.5 秒入场显影契约仪式 -->
+  <div class="ritual-overlay" id="ritualOverlay">
+    <div class="ritual-paper">
+      <div class="ritual-badge">🎞️ 暗房显影契约 · DARKROOM VOW</div>
+      <div class="ritual-title">把选片当作创作，让反馈慢半拍发生</div>
+      <div class="ritual-vow-grid">
+        <div class="ritual-vow-card">
+          <h4>📷 给按下快门的你</h4>
+          <p>一次只挑真正打动自己的 1～4 张，写下挑片初衷与光影思路；不堆砌废片，也不追逐即时点赞。</p>
+        </div>
+        <div class="ritual-vow-card">
+          <h4>🕯️ 给推门看片的你</h4>
+          <p>先静心看画面与拍摄手记，再凭第一直觉给出有温度的打分与回信，让评价只对画面本身负责。</p>
+        </div>
+      </div>
+      <div class="ritual-safety-note">
+        <strong>🛡️ 暗房安心公约与版权尊重贴士：</strong><br>
+        展台所有作品版权均归原拍摄者所有；系统已自动剥离原图 GPS 精确经纬度并禁用右键保存与拖拽。这里仅限纯粹的摄影交流与欣赏，请勿盗图、二改或挪作他用（产品作者亦不会留存或滥用任何用户作品）。
+      </div>
+      <div class="ritual-footer">
+        <div class="ritual-progress-wrap">
+          <div class="ritual-progress-bar" id="ritualProgressBar"></div>
+        </div>
+        <button type="button" class="ritual-enter-btn" onclick="dismissRitual()">直接推门 →</button>
+      </div>
+    </div>
+  </div>
+
   <div class="guest-banner" id="guestBanner">
     <span>🎞️ <strong>受邀盲评展台 · 作品归属拍摄者</strong>（只读看片模式，评价后点击「寄出暗房回信」即可）</span>
     <button onclick="exitGuestMode()" style="padding:4px 10px; min-height:28px; font-size:12px; background:rgba(255,255,255,0.12); color:#FFF; border-color:rgba(255,255,255,0.25);">返回我的暗房</button>
@@ -648,17 +981,45 @@
   <header>
     <div class="brand">
       <h1>暗房回信 · Folio</h1>
-      <span>v2.0 选片手记与异步盲评</span>
+      <span class="ver">v2.2</span>
+      <button type="button" class="ethos-pill" onclick="openRitualManually()">ⓘ 暗房初衷</button>
     </div>
     <div class="toolbar" id="mainToolbar">
       <button class="primary" id="btnUpload" onclick="openUploadModal()">+ 挑片入库</button>
       <button id="blindBtn" onclick="toggleBlindMode()">🙈 盲评：关</button>
-      <button id="btnShareLink" onclick="openShareModal()">🔗 分享暗房链接</button>
+      <button id="btnShareLink" onclick="openShareModal()">🔗 分享与卷宗</button>
       <button class="develop-btn" id="btnDevelop" onclick="developPendingReplies()">🎞️ 显影已收到的回信</button>
+      <button class="spotlight-nav-btn" id="btnSpotlightToggle" onclick="toggleSpotlightGallery()">🕯️ 暗房聚光灯展厅</button>
     </div>
   </header>
 
-  <main>
+  <!-- 暗房聚光灯 · 公共展厅视图 -->
+  <section class="spotlight-shell" id="spotlightShell">
+    <div class="spotlight-top-bar">
+      <div>
+        <div style="font-size:16.5px; font-weight:700; color:#F6EFE2;" id="spotlightHeaderTitle" onclick="handleAdminSecretTap()">
+          🕯️ 暗房聚光灯 · 公共精选展厅（7 日周期轮换）
+        </div>
+        <div style="font-size:12.5px; color:#C4B9A8; margin-top:3px;">
+          默认暗灯盲评：隐藏作者自评与他人评语；当你拖动滑块投出直觉分后，聚光灯柔和亮起揭晓全部回响。
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button onclick="loadPublicSpotlight(true)" style="background:rgba(255,255,255,0.1); color:#FFF; border-color:rgba(255,255,255,0.2);">🔄 刷新展品</button>
+        <button onclick="toggleSpotlightGallery(false)" style="background:#E5B567; color:#1C1915; border:none; font-weight:600;">← 返回工作台</button>
+      </div>
+    </div>
+
+    <div style="font-size:12px; color:var(--text-sub); background:#EFECE6; padding:9px 14px; border-radius:10px; line-height:1.5;">
+      🛡️ <strong>展厅安心贴士：</strong>仅展示作者主动勾选公开的单品（默认展示 7 天到期自动轮换下架）。作品版权归原拍摄者所有，已剥离精确 GPS 坐标，请尊重原创、纯享交流。
+    </div>
+
+    <div class="spotlight-thumbs" id="spotlightThumbs"></div>
+    <div id="spotlightStageMount"></div>
+  </section>
+
+  <!-- 主工作台（罗盘 + 手记 + 详情） -->
+  <main id="workbenchMain">
     <section class="left-panel">
       <div class="panel-top">
         <div class="mode-tabs">
@@ -696,13 +1057,11 @@
     </section>
 
     <aside class="detail-panel" id="detailPanel">
-      <!-- 纯净零遮挡图片区 -->
       <div class="preview-box">
         <img id="detailImg" src="" alt="预览" draggable="false">
         <div class="img-shield"></div>
       </div>
 
-      <!-- 方案 D 放大清晰版：浓缩短胶囊 + 点击弹出完整参数气泡 -->
       <div class="meta-capsule-dock">
         <div class="capsule-row" id="detailCapsules"></div>
         <div class="meta-popover" id="metaPopover"></div>
@@ -710,11 +1069,11 @@
 
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <h3 id="detailTitle" style="font-size:17px; flex:1; word-break:break-word;">未选择作品</h3>
-        <button id="editToggleBtn" onclick="toggleEditSelfMode()" style="font-size:13px; padding:6px 12px;">✎ 编辑手记/参数/自评</button>
+        <button id="editToggleBtn" onclick="toggleEditSelfMode()" style="font-size:13px; padding:6px 12px;">✎ 编辑手记/参数/展厅</button>
       </div>
 
       <div id="selfEditBox" style="display:none; background:#FAF8F3; border:1px solid var(--border); border-radius:10px; padding:12px; flex-direction:column; gap:9px;">
-        <div style="font-size:13px; font-weight:600; color:var(--text-main);">修改照片手记、参数与自评打分</div>
+        <div style="font-size:13px; font-weight:600; color:var(--text-main);">修改照片手记、参数、自评与展厅状态</div>
         <input type="text" id="editTitleInput" placeholder="照片标题">
         <select id="editSeriesSelect"></select>
 
@@ -740,6 +1099,16 @@
           <option value="friend_exact">📍 向密友公开手写机位</option>
         </select>
         <input type="text" id="editGeoTextInput" placeholder="城市名（如：熊本 · 阿苏）或密友可见机位">
+
+        <label class="checkbox-card" id="editPublicWrap">
+          <input type="checkbox" id="editPublicCheck">
+          <div>
+            <strong>🕯️ 投递至「暗房聚光灯」公共展厅（展期 7 天）</strong>
+            <div style="font-size:12px; color:var(--text-sub); margin-top:2px;">
+              勾选后进入公共暗灯盲评展厅（自动剥离精确GPS）；取消勾选则立即撤展下架并释放云端空间。
+            </div>
+          </div>
+        </label>
 
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:2px;">
           <button class="danger-ghost" onclick="deleteCurrentPhoto()">🗑 删除此照片</button>
@@ -779,7 +1148,7 @@
           </div>
 
           <div id="ownerSelfLockBox" class="owner-lock-notice" style="display:none;">
-            🔒 这是你本人上传的作品（点上方「✎ 编辑手记/参数/自评」可改自评分；生成短链接发给同好盲评后，点击顶部「🎞️ 显影已收到的回信」即可揭晓评价）。
+            🔒 这是你本人上传的作品（点上方「✎ 编辑手记/参数/展厅」可改自评或投递公共展厅；生成短链接发给同好盲评后，点击顶部「🎞️ 显影已收到的回信」揭晓评价）。
           </div>
 
           <div id="peerReviewFormBox" style="margin-top:11px; padding-top:10px; border-top:1px dashed #DCE2E8;">
@@ -817,9 +1186,10 @@
   </main>
 
   <footer class="brand-footer">
-    暗房回信 · Folio v2.0 · 干净短链接传图，慢半拍主动显影回信
+    暗房回信 · Folio v2.2 · 把选片当作创作，让反馈慢半拍发生
   </footer>
 
+  <!-- 挑片入库弹窗 -->
   <div class="modal-backdrop" id="uploadModal">
     <div class="modal">
       <h2>
@@ -831,7 +1201,7 @@
         <div style="font-size:24px; margin-bottom:4px;">📷</div>
         <div style="font-size:14.5px; font-weight:600;">点击挑选照片（支持单张或多选，随时可删重挑）</div>
         <div style="font-size:12.5px; color:var(--text-sub); margin-top:4px; line-height:1.45;">
-          内置原生二进制 EXIF 解析器，自动读取相机型号与光学参数（若选图通道剥离了元数据，也可在下方手动补填）
+          内置原生二进制 EXIF & GPS 解析器：自动识别机身参数，读取到 GPS 时自动反查中文城市名并彻底抹除精确经纬度
         </div>
         <input type="file" id="fileInput" accept="image/*" multiple style="display:none" onchange="handleFilesSelected(this.files)">
       </div>
@@ -861,9 +1231,9 @@
 
         <div>
           <label style="font-size:13px; color:var(--text-sub); display:block; margin-bottom:5px;" id="locInputLabel">
-            城市标签（默认仅展示城市名，原始 GPS 经纬度已自动剥离）
+            城市标签（若原图含 GPS 已自动反查填入，原始经纬度已彻底剥离）
           </label>
-          <input type="text" id="manualLocationInput" placeholder="例如：熊本 · 阿苏 或 上海">
+          <input type="text" id="manualLocationInput" placeholder="例如：日本 · 熊本 或 上海（选图含GPS会自动识别填入）">
         </div>
       </div>
 
@@ -874,23 +1244,32 @@
     </div>
   </div>
 
+  <!-- 分享与历史卷宗管理弹窗 -->
   <div class="modal-backdrop" id="shareModal">
     <div class="modal">
       <h2>
-        <span>🔗 生成受邀盲评短链接</span>
+        <span>🔗 生成短链接 & 底片卷宗管理</span>
         <button onclick="closeModal('shareModal')" style="min-width:40px;">✕</button>
       </h2>
       <p style="font-size:13px; color:var(--text-sub); line-height:1.55;">
-        生成一个干干净净的只读看片链接发给同好。同好点开直接盲评并寄出回信，无需下载任何文件；等你方便时点击顶部<strong>「🎞️ 显影已收到的回信」</strong>即可一次性揭晓！
+        生成干净的只读看片链接发给同好盲评。已有链接可直接在下方「已冲印底片卷宗」中重复制发给多人，或设为失效撤展（自动释放云端图片存储空间）。
       </p>
 
       <div class="relay-card">
         <div style="font-size:13px; color:var(--text-sub);" id="exportScopeHint">
           当前打包范围：全部精选作品
         </div>
-        <button class="primary" id="createLinkBtn" onclick="createCloudRollLink()">✨ 生成干净暗房分享链接</button>
+        <button class="primary" id="createLinkBtn" onclick="createCloudRollLink()">✨ 冲印新的暗房分享链接</button>
         <input type="text" id="shareUrlOutput" readonly placeholder="点击上方按钮生成短链接…">
         <button onclick="copyShareUrl()">📋 一键复制分享链接</button>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:4px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:13.5px;">🎞️ 已冲印暗房底片卷宗（支持复用与撤展清理）</strong>
+          <span style="font-size:12px; color:var(--text-mute);" id="rollCountBadge">0 卷</span>
+        </div>
+        <div class="roll-history-list" id="rollHistoryList"></div>
       </div>
     </div>
   </div>
@@ -898,10 +1277,12 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // ================= 云端暗房配置区（已填入你的真实参数） =================
+    // ================= 云端暗房配置区 =================
     const SUPABASE_URL = 'https://zmgfhfeqtapnahevryec.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_MYx-a3KaN3XUdrhlEkB6Sw_ehIPlGkq';
-    // ======================================================================
+    // 产品作者守护暗号（连续点击公共展厅标题 5 次可输入解锁强制下架权限）
+    const ADMIN_PASSCODE = 'FOLIO2026';
+    // ==================================================
 
     document.addEventListener('contextmenu', e => e.preventDefault());
     document.addEventListener('dragstart', e => e.preventDefault());
@@ -917,6 +1298,15 @@
 
     function genId(len = 6) {
       return Math.random().toString(36).slice(2, 2 + len);
+    }
+
+    function getOwnerToken() {
+      let tk = localStorage.getItem('folio_owner_token_v2');
+      if (!tk) {
+        tk = 'own_' + Date.now().toString(36) + '_' + genId(8);
+        localStorage.setItem('folio_owner_token_v2', tk);
+      }
+      return tk;
     }
 
     function isSupabaseConfigured() {
@@ -943,7 +1333,50 @@
       return text ? JSON.parse(text) : null;
     }
 
-    // 原生二进制 JPEG EXIF 解析器
+    // =================================================================
+    // 5.5 秒入场显影契约仪式控制
+    // =================================================================
+    let ritualTimer = null;
+    function initOnboardingRitual() {
+      if (isGuestMode) return;
+      const seen = localStorage.getItem('folio_v2_2_ritual_seen');
+      if (!seen) {
+        localStorage.setItem('folio_v2_2_ritual_seen', '1');
+        openRitualManually(true);
+      }
+    }
+
+    function openRitualManually(autoFade = false) {
+      const overlay = document.getElementById('ritualOverlay');
+      const bar = document.getElementById('ritualProgressBar');
+      clearTimeout(ritualTimer);
+      overlay.classList.remove('fading');
+      overlay.classList.add('visible');
+      bar.style.transition = 'none';
+      bar.style.width = '0%';
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          bar.style.transition = autoFade ? 'width 5.5s linear' : 'width 12s linear';
+          bar.style.width = '100%';
+        });
+      });
+      if (autoFade) {
+        ritualTimer = setTimeout(() => dismissRitual(), 5500);
+      }
+    }
+
+    function dismissRitual() {
+      clearTimeout(ritualTimer);
+      const overlay = document.getElementById('ritualOverlay');
+      overlay.classList.add('fading');
+      setTimeout(() => {
+        overlay.classList.remove('visible', 'fading');
+      }, 850);
+    }
+
+    // =================================================================
+    // 原生二进制 JPEG EXIF + GPS 坐标解析器（读取后立即剥离原始经纬度）
+    // =================================================================
     function parseJpegExifNative(arrayBuffer) {
       const view = new DataView(arrayBuffer);
       if (view.byteLength < 4 || view.getUint16(0, false) !== 0xFFD8) return null;
@@ -994,6 +1427,45 @@
         return den ? num / den : null;
       }
 
+      function readGpsDms(valOffset) {
+        const d = readRational(valOffset);
+        const m = readRational(valOffset + 8);
+        const s = readRational(valOffset + 16);
+        if (d === null || m === null || s === null) return null;
+        return d + m / 60 + s / 3600;
+      }
+
+      function parseGpsIfd(gpsDirOffset) {
+        const absDir = tiffStart + gpsDirOffset;
+        if (absDir + 2 > view.byteLength) return;
+        const entries = view.getUint16(absDir, little);
+        let latRef = 'N', lonRef = 'E', latVal = null, lonVal = null;
+        for (let i = 0; i < entries; i++) {
+          const entryOffset = absDir + 2 + i * 12;
+          if (entryOffset + 12 > view.byteLength) break;
+          const tag = view.getUint16(entryOffset, little);
+          const type = view.getUint16(entryOffset + 2, little);
+          const count = view.getUint32(entryOffset + 4, little);
+          const valueFieldOffset = entryOffset + 8;
+
+          if (tag === 0x0001 && type === 2) {
+            latRef = readAscii(valueFieldOffset, count) || 'N';
+          } else if (tag === 0x0002 && type === 5 && count >= 3) {
+            const ptr = tiffStart + view.getUint32(valueFieldOffset, little);
+            latVal = readGpsDms(ptr);
+          } else if (tag === 0x0003 && type === 2) {
+            lonRef = readAscii(valueFieldOffset, count) || 'E';
+          } else if (tag === 0x0004 && type === 5 && count >= 3) {
+            const ptr = tiffStart + view.getUint32(valueFieldOffset, little);
+            lonVal = readGpsDms(ptr);
+          }
+        }
+        if (latVal !== null && lonVal !== null) {
+          result.gpsLat = latRef.toUpperCase() === 'S' ? -latVal : latVal;
+          result.gpsLon = lonRef.toUpperCase() === 'W' ? -lonVal : lonVal;
+        }
+      }
+
       function parseIfd(dirOffset) {
         const absDir = tiffStart + dirOffset;
         if (absDir + 2 > view.byteLength) return;
@@ -1015,6 +1487,9 @@
           } else if (tag === 0x8769) {
             const subOffset = view.getUint32(valueFieldOffset, little);
             parseIfd(subOffset);
+          } else if (tag === 0x8825) {
+            const gpsOffset = view.getUint32(valueFieldOffset, little);
+            parseGpsIfd(gpsOffset);
           } else if (tag === 0x829A && type === 5) {
             const ptr = tiffStart + view.getUint32(valueFieldOffset, little);
             result.ExposureTime = readRational(ptr);
@@ -1034,7 +1509,22 @@
       return Object.keys(result).length ? result : null;
     }
 
-    // 超长乱码/哈希文件名自动精简美化
+    // 免密钥 GPS 逆地理编码（仅转换为城市名，不保存坐标）
+    async function reverseGeocodeCity(lat, lon) {
+      try {
+        const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&localityLanguage=zh`;
+        const res = await fetch(url);
+        if (!res.ok) return '';
+        const data = await res.json();
+        const country = (data.countryName || '').replace(/中华人民共和国|中国/, '').trim();
+        const city = (data.city || data.principalSubdivision || data.locality || '').replace(/市$/, '').trim();
+        if (country && city && country !== city) return `${country} · ${city}`;
+        return city || country || '';
+      } catch (e) {
+        return '';
+      }
+    }
+
     function cleanPhotoFileName(rawName, indexHint = 1) {
       const base = rawName.replace(/\.[^.]+$/, '').trim();
       const isHashLike = /^[a-f0-9-]{20,}/i.test(base) || base.length > 26;
@@ -1044,7 +1534,6 @@
       return base || `精选作品 #${String(indexHint).padStart(2, '0')}`;
     }
 
-    // 智能浓缩短标签提纯（用于方案 D 短胶囊）
     function getCondensedMeta(photo, seriesName) {
       const rawCam = (photo.camera || '未知机身').trim();
       let shortCam = rawCam
@@ -1072,7 +1561,7 @@
       } else {
         const city = (photo.geoText || '').trim();
         if (city) {
-          shortGeo = city.length > 8 ? city.slice(0, 7) + '…' : city;
+          shortGeo = city.length > 9 ? city.slice(0, 8) + '…' : city;
           fullGeo = `🏙️ 拍摄城市：${city}（已自动剥离精确 GPS 坐标）`;
         }
       }
@@ -1155,19 +1644,22 @@
           note: '下午困得发呆随手按了一张，喜欢阳光刚好斜切过咖啡杯沿的那条明暗分割线，直出基本没动后期。',
           comments: [{ rid: 'd3', nick: '同好', score: 4.8, factors: ['光影层次', '情绪到位'], text: '这张太有松弛感了，光斑切得刚刚好。' }]
         }
-      ]
+      ],
+      sharedRolls: []
     };
 
     function loadOwnerState() {
-      const saved = localStorage.getItem('folio_v2_0_pub') || localStorage.getItem('folio_v1_7_pub') || localStorage.getItem('folio_v1_6_pub');
-      return saved ? JSON.parse(saved) : structuredClone(DEFAULT_DATA);
+      const saved = localStorage.getItem('folio_v2_2_pub') || localStorage.getItem('folio_v2_0_pub') || localStorage.getItem('folio_v1_7_pub');
+      const parsed = saved ? JSON.parse(saved) : structuredClone(DEFAULT_DATA);
+      if (!Array.isArray(parsed.sharedRolls)) parsed.sharedRolls = [];
+      return parsed;
     }
 
     const urlParams = new URLSearchParams(window.location.search);
     const activeRollId = urlParams.get('roll');
     const isGuestMode = Boolean(activeRollId);
 
-    let state = isGuestMode ? { series: [], photos: [] } : loadOwnerState();
+    let state = isGuestMode ? { series: [], photos: [], sharedRolls: [] } : loadOwnerState();
     let viewMode = 'compass';
     let activeSeriesId = 'ALL';
     let selectedPhotoId = state.photos[0]?.id || null;
@@ -1176,6 +1668,15 @@
     let pendingUploads = [];
     let allowEmptyNoteOnce = false;
     let unrevealedRepliesCache = [];
+
+    // 公共展厅状态
+    let isSpotlightOpen = false;
+    let publicItems = [];
+    let activeSpotlightIdx = 0;
+    let spotlightLitSet = new Set();
+    let isAdminUnlocked = false;
+    let adminTapCount = 0;
+    let confirmRevokeRollId = null;
 
     function isSamplePhoto(photo) {
       return Boolean(photo.isSample || SAMPLE_IDS.has(photo.id));
@@ -1188,14 +1689,14 @@
 
     function saveState() {
       if (isGuestMode) return;
-      localStorage.setItem('folio_v2_0_pub', JSON.stringify(state));
+      localStorage.setItem('folio_v2_2_pub', JSON.stringify(state));
     }
 
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), 3300);
+      setTimeout(() => el.classList.remove('show'), 3400);
     }
 
     function setupModeUI() {
@@ -1207,7 +1708,7 @@
         document.getElementById('editToggleBtn').style.display = 'none';
         document.getElementById('blindBtn').textContent = '🙈 盲评：开';
         document.getElementById('blindBtn').classList.add('active');
-        document.getElementById('mainToolbar').style.gridTemplateColumns = '1fr';
+        document.getElementById('mainToolbar').style.gridTemplateColumns = '1fr 1fr';
       }
     }
 
@@ -1221,15 +1722,22 @@
       if (isGuestMode) {
         try {
           showToast('正在打开受邀暗房底片…');
-          const rows = await sbFetch(`folio_rolls?roll_id=eq.${encodeURIComponent(activeRollId)}&select=payload`);
+          const rows = await sbFetch(`folio_rolls?roll_id=eq.${encodeURIComponent(activeRollId)}&select=payload,is_revoked`);
           if (!rows || !rows.length) {
             showToast('未找到这卷暗房底片，请确认链接完整');
+            return;
+          }
+          if (rows[0].is_revoked || !rows[0].payload || !rows[0].payload.photos || !rows[0].payload.photos.length) {
+            document.getElementById('detailTitle').textContent = '🔒 拍摄者已撤展此卷底片';
+            document.getElementById('detailNote').textContent = '原拍摄者已收回或下架了本次分享的底片卷宗，感谢你的来访。';
+            showToast('拍摄者已撤展或关闭了该暗房链接');
             return;
           }
           const payload = rows[0].payload;
           state = {
             series: payload.series || [],
-            photos: (payload.photos || []).map(p => ({ ...p, isMine: false, peerScores: [], comments: [] }))
+            photos: (payload.photos || []).map(p => ({ ...p, isMine: false, peerScores: [], comments: [] })),
+            sharedRolls: []
           };
           selectedPhotoId = state.photos[0]?.id || null;
           activeSeriesId = 'ALL';
@@ -1241,6 +1749,7 @@
         }
       } else {
         await checkUnrevealedRepliesSilently();
+        await cleanupExpiredPublicItemsSilently();
       }
     }
 
@@ -1427,6 +1936,7 @@
           <div class="journal-card ${p.id === selectedPhotoId ? 'selected' : ''}" onclick="selectedPhotoId='${p.id}'; isEditingSelf=false; renderAll();">
             <div class="journal-img-wrap">
               <img src="${p.img}" alt="${p.title}" draggable="false">
+              ${p.isPublic ? '<span class="public-ribbon">🕯️ 公共展出中</span>' : ''}
             </div>
             <div class="journal-card-body">
               <div class="capsule-row">
@@ -1473,7 +1983,6 @@
 
       document.getElementById('detailImg').src = photo.img;
 
-      // 渲染方案 D 大字号浓缩短胶囊，默认收起详情气泡
       const pop = document.getElementById('metaPopover');
       pop.classList.remove('show');
       document.getElementById('detailCapsules').innerHTML = `
@@ -1521,7 +2030,7 @@
       document.getElementById('selfEditBox').style.display = (!isGuestMode && isEditingSelf) ? 'flex' : 'none';
       document.getElementById('moodDisplayCard').style.display = (!isGuestMode && isEditingSelf) ? 'none' : 'flex';
       if (!isGuestMode) {
-        document.getElementById('editToggleBtn').textContent = isEditingSelf ? '✕ 取消编辑' : '✎ 编辑手记/参数/自评';
+        document.getElementById('editToggleBtn').textContent = isEditingSelf ? '✕ 取消编辑' : '✎ 编辑手记/参数/展厅';
       }
     }
 
@@ -1540,6 +2049,8 @@
         document.getElementById('editSeriesSelect').innerHTML = state.series.map(s => `<option value="${s.id}" ${s.id === photo.seriesId ? 'selected' : ''}>${s.name}</option>`).join('');
         document.getElementById('editGeoPrivacySelect').value = photo.geoPrivacy || 'city';
         document.getElementById('editGeoTextInput').value = photo.geoText || '';
+        document.getElementById('editPublicWrap').style.display = isSamplePhoto(photo) ? 'none' : 'flex';
+        document.getElementById('editPublicCheck').checked = Boolean(photo.isPublic);
         toggleEditGeoInput();
       }
       renderDetail();
@@ -1552,7 +2063,7 @@
       input.placeholder = priv === 'friend_exact' ? '手写密友可见机位（如：XX路天台5F）' : '填写城市名（如：熊本 · 阿苏）';
     }
 
-    function saveSelfEdit() {
+    async function saveSelfEdit() {
       const photo = state.photos.find(p => p.id === selectedPhotoId);
       if (!photo) return;
       photo.title = document.getElementById('editTitleInput').value.trim() || photo.title;
@@ -1564,23 +2075,77 @@
       photo.geoPrivacy = document.getElementById('editGeoPrivacySelect').value;
       photo.geoText = photo.geoPrivacy === 'hidden' ? '' : document.getElementById('editGeoTextInput').value.trim();
 
+      const wantPublic = !isSamplePhoto(photo) && document.getElementById('editPublicCheck').checked;
+      const wasPublic = Boolean(photo.isPublic);
+      photo.isPublic = wantPublic;
+
+      if (!isSamplePhoto(photo) && isSupabaseConfigured()) {
+        if (wantPublic) {
+          await syncPhotoToPublicSpotlight(photo, wasPublic);
+        } else if (wasPublic && !wantPublic) {
+          await withdrawPhotoFromPublicSpotlight(photo.id);
+        }
+      }
+
       isEditingSelf = false;
       saveState();
       renderAll();
-      showToast('已更新手记、参数与自评打分');
+      showToast(wantPublic ? '已更新并同步至「暗房聚光灯」公共展厅！' : '已更新手记、参数与自评打分');
     }
 
-    function deleteCurrentPhoto() {
+    // =================================================================
+    // 本地删图双向联动：同步从云端私密卷宗与公共展厅剔除并释放存储空间
+    // =================================================================
+    async function deleteCurrentPhoto() {
       if (state.photos.length <= 1) {
         showToast('至少保留一张照片哦');
         return;
       }
+      const targetPhoto = state.photos.find(p => p.id === selectedPhotoId);
+      if (!targetPhoto) return;
+
       state.photos = state.photos.filter(p => p.id !== selectedPhotoId);
       selectedPhotoId = state.photos[0].id;
       isEditingSelf = false;
       saveState();
       renderAll();
-      showToast('已删除该照片');
+
+      if (!isSamplePhoto(targetPhoto) && isSupabaseConfigured()) {
+        showToast('已删除本地照片，正在同步撤回云端底片以释放空间…');
+        await withdrawPhotoFromPublicSpotlight(targetPhoto.id);
+        await removePhotoFromCloudRolls(targetPhoto.id);
+        showToast('已删除照片，云端对应底片与展厅记录已同步清理！');
+      } else {
+        showToast('已删除该照片');
+      }
+    }
+
+    async function removePhotoFromCloudRolls(photoId) {
+      for (const roll of state.sharedRolls) {
+        if (roll.revoked) continue;
+        if (!roll.photoIds || !roll.photoIds.includes(photoId)) continue;
+        try {
+          const rows = await sbFetch(`folio_rolls?roll_id=eq.${encodeURIComponent(roll.rollId)}&select=payload`);
+          if (!rows || !rows.length || !rows[0].payload) continue;
+          const payload = rows[0].payload;
+          const remaining = (payload.photos || []).filter(p => p.id !== photoId);
+          roll.photoIds = remaining.map(p => p.id);
+          if (remaining.length === 0) {
+            roll.revoked = true;
+            await sbFetch(`folio_rolls?roll_id=eq.${encodeURIComponent(roll.rollId)}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ is_revoked: true, payload: { series: [], photos: [] } })
+            });
+          } else {
+            payload.photos = remaining;
+            await sbFetch(`folio_rolls?roll_id=eq.${encodeURIComponent(roll.rollId)}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ payload })
+            });
+          }
+        } catch (e) {}
+      }
+      saveState();
     }
 
     function fillQuickPeerComment(text) {
@@ -1651,6 +2216,9 @@
       renderAll();
     }
 
+    // =================================================================
+    // 挑片入库 + 原生 GPS 逆地理编码识城市
+    // =================================================================
     function openUploadModal() {
       pendingUploads = [];
       allowEmptyNoteOnce = false;
@@ -1686,7 +2254,7 @@
       } else {
         input.style.display = 'block';
         label.textContent = '城市标签（默认仅展示城市名，原始 GPS 经纬度已自动剥离）';
-        input.placeholder = '例如：熊本 · 阿苏 或 上海';
+        input.placeholder = '例如：日本 · 熊本 或 上海';
       }
     }
 
@@ -1694,14 +2262,27 @@
       const files = Array.from(fileList || []);
       if (!files.length) return;
       allowEmptyNoteOnce = false;
-      showToast(`正在解析 ${files.length} 张照片的二进制 EXIF 参数…`);
+      showToast(`正在解析 ${files.length} 张照片的二进制 EXIF 与 GPS 城市…`);
 
       const existingCount = state.photos.filter(p => !isSamplePhoto(p)).length + pendingUploads.length;
+      let detectedCity = '';
 
       for (let i = 0; i < files.length; i++) {
         const parsed = await processSinglePhoto(files[i], existingCount + i + 1);
         pendingUploads.push(parsed);
+        if (!detectedCity && parsed.detectedCity) {
+          detectedCity = parsed.detectedCity;
+        }
       }
+
+      if (detectedCity) {
+        const locInput = document.getElementById('manualLocationInput');
+        if (!locInput.value.trim()) {
+          locInput.value = detectedCity;
+        }
+        showToast(`🏙️ 已从原图 GPS 自动识别城市「${detectedCity}」并彻底抹除精确经纬度！`);
+      }
+
       document.getElementById('fileInput').value = '';
       renderUploadPreview();
     }
@@ -1710,6 +2291,7 @@
       let camera = '';
       let lens = '';
       let exifFound = false;
+      let detectedCity = '';
 
       try {
         const buffer = await file.arrayBuffer();
@@ -1731,6 +2313,10 @@
           if (parts.length) {
             lens = parts.join(' · ');
             exifFound = true;
+          }
+          if (typeof exif.gpsLat === 'number' && typeof exif.gpsLon === 'number') {
+            detectedCity = await reverseGeocodeCity(exif.gpsLat, exif.gpsLon);
+            // 识别出城市名后，原始 gpsLat / gpsLon 随即丢弃，绝不入库
           }
         }
       } catch (e) {}
@@ -1760,9 +2346,11 @@
               camera: camera || '未含机身EXIF',
               lens: lens || '可手动补填参数',
               exifFound,
+              detectedCity,
               selfScore: 4.5,
               promptHint: randomPrompt,
-              note: ''
+              note: '',
+              isPublic: false
             });
           };
           img.src = e.target.result;
@@ -1804,7 +2392,7 @@
                 <button class="danger-ghost" onclick="removePendingItem(${idx})" title="移除这张重新选">✕ 移除</button>
               </div>
               <div style="font-size:12px; color:${item.exifFound ? 'var(--gold)' : 'var(--text-sub)'};">
-                ${item.exifFound ? '✓ 原生 EXIF 识别成功：' : '⚠️ 当前图片无 EXIF 信息（可直接修改下框补填）：'}
+                ${item.exifFound ? '✓ 原生 EXIF 识别成功' : '⚠️ 当前图片无 EXIF 信息（可直接修改下框补填）'}${item.detectedCity ? ` · 🏙️ 识出城市：${item.detectedCity}` : ''}
               </div>
             </div>
           </div>
@@ -1831,12 +2419,20 @@
             <textarea rows="2" placeholder="写下挑出这张的理由、光线条件、调色思路或拍摄心境（同好打分时也会看到这段手记）…"
               oninput="pendingUploads[${idx}].note=this.value; allowEmptyNoteOnce=false;">${item.note}</textarea>
           </div>
+
+          <label class="checkbox-card">
+            <input type="checkbox" ${item.isPublic ? 'checked' : ''} onchange="pendingUploads[${idx}].isPublic=this.checked">
+            <div>
+              <strong>🕯️ 同时投递至「暗房聚光灯」公共展厅（7 天周期轮换）</strong>
+              <div style="font-size:11.5px; color:var(--text-sub);">仅公开单品画面与脱敏城市标签，访客打分后才能开灯看评语，你可随时一键撤展。</div>
+            </div>
+          </label>
         </div>
       `).join('');
       document.getElementById('confirmUploadBtn').disabled = pendingUploads.length === 0;
     }
 
-    function confirmBatchImport() {
+    async function confirmBatchImport() {
       const hasEmptyNote = pendingUploads.some(item => !(item.note || '').trim());
       if (hasEmptyNote && !allowEmptyNoteOnce) {
         allowEmptyNoteOnce = true;
@@ -1856,9 +2452,10 @@
       const manualLoc = document.getElementById('manualLocationInput').value.trim();
 
       const userPhotosOnly = state.photos.filter(p => !isSamplePhoto(p));
+      const newlyAddedPublic = [];
 
       pendingUploads.forEach(item => {
-        userPhotosOnly.unshift({
+        const photoObj = {
           id: item.id,
           isSample: false,
           isMine: true,
@@ -1868,12 +2465,15 @@
           camera: item.camera,
           lens: item.lens,
           geoPrivacy: privacy,
-          geoText: privacy === 'hidden' ? '' : manualLoc,
+          geoText: privacy === 'hidden' ? '' : (manualLoc || item.detectedCity || ''),
           selfScore: item.selfScore || 4.5,
           peerScores: [],
           note: (item.note || '').trim(),
-          comments: []
-        });
+          comments: [],
+          isPublic: Boolean(item.isPublic)
+        };
+        userPhotosOnly.unshift(photoObj);
+        if (photoObj.isPublic) newlyAddedPublic.push(photoObj);
       });
 
       state.photos = userPhotosOnly;
@@ -1882,10 +2482,22 @@
       saveState();
       closeModal('uploadModal');
       renderAll();
-      showToast(`已入库 ${pendingUploads.length} 张精选照片！`);
+
+      if (newlyAddedPublic.length && isSupabaseConfigured()) {
+        for (const pubPhoto of newlyAddedPublic) {
+          await syncPhotoToPublicSpotlight(pubPhoto, false);
+        }
+        showToast(`已入库 ${pendingUploads.length} 张照片，其中 ${newlyAddedPublic.length} 张已投递至公共展厅！`);
+      } else {
+        showToast(`已入库 ${pendingUploads.length} 张精选照片！`);
+      }
     }
 
+    // =================================================================
+    // 私密底片卷宗历史管理（重复制 + 设为失效并自动瘦身释放云端空间）
+    // =================================================================
     function openShareModal() {
+      confirmRevokeRollId = null;
       document.getElementById('shareUrlOutput').value = '';
       const seriesMap = Object.fromEntries(state.series.map(s => [s.id, s.name]));
       const hint = document.getElementById('exportScopeHint');
@@ -1898,6 +2510,97 @@
         hint.textContent = `当前打包范围：全部精选照片（共 ${cnt} 张；若只想发单个影集，先在主界面点选对应文件夹再生成链接）`;
       }
       document.getElementById('shareModal').classList.add('open');
+      renderRollHistoryList();
+    }
+
+    async function renderRollHistoryList() {
+      const listEl = document.getElementById('rollHistoryList');
+      const badgeEl = document.getElementById('rollCountBadge');
+      const rolls = state.sharedRolls || [];
+      badgeEl.textContent = `${rolls.length} 卷`;
+
+      if (!rolls.length) {
+        listEl.innerHTML = `<div style="font-size:12.5px; color:var(--text-mute); text-align:center; padding:12px;">暂无历史分享卷宗，点击上方按钮生成你的第一条短链接吧</div>`;
+        return;
+      }
+
+      // 静默统计每卷收到的回信总数
+      let replyCounts = {};
+      if (isSupabaseConfigured()) {
+        const activeIds = rolls.filter(r => !r.revoked).map(r => r.rollId);
+        if (activeIds.length) {
+          try {
+            const inClause = `(${activeIds.map(id => `"${id}"`).join(',')})`;
+            const rows = await sbFetch(`folio_replies?roll_id=in.${encodeURIComponent(inClause)}&select=roll_id`);
+            (rows || []).forEach(r => {
+              replyCounts[r.roll_id] = (replyCounts[r.roll_id] || 0) + 1;
+            });
+          } catch (e) {}
+        }
+      }
+
+      const baseUrl = `${window.location.origin}${window.location.pathname}`;
+      listEl.innerHTML = rolls.map(r => {
+        const fullLink = `${baseUrl}?roll=${r.rollId}`;
+        const repCnt = replyCounts[r.rollId] || 0;
+        const isConfirming = confirmRevokeRollId === r.rollId;
+        return `
+          <div class="roll-history-item ${r.revoked ? 'revoked' : ''}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <strong style="font-size:13px;">?roll=${r.rollId} · ${r.scopeLabel || '精选底片'}（${(r.photoIds || []).length}张）</strong>
+              <span style="font-size:12px; color:${r.revoked ? 'var(--text-mute)' : 'var(--gold)'}; font-weight:600;">
+                ${r.revoked ? '已失效撤展' : `已收 ${repCnt} 封回信`}
+              </span>
+            </div>
+            <div style="font-size:11.5px; color:var(--text-mute);">冲印时间：${r.createdAt || '近期'}</div>
+            ${r.revoked
+              ? `<div style="font-size:12px; color:var(--text-sub);">云端图片载荷已自动清空，释放免费数据库空间。</div>`
+              : `<div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button style="min-height:32px; padding:4px 10px; font-size:12px;" onclick="copySpecificUrl('${fullLink}')">📋 重复制发给好友</button>
+                  <button class="danger-ghost" onclick="handleRevokeRollClick('${r.rollId}')">
+                    ${isConfirming ? '⚠️ 再点一次确认撤展并清空云端图' : '🚫 设为失效（撤展）'}
+                  </button>
+                </div>`
+            }
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copySpecificUrl(url) {
+      navigator.clipboard?.writeText(url);
+      document.getElementById('shareUrlOutput').value = url;
+      showToast('已复制该卷暗房短链接，可直接发给下一位同好！');
+    }
+
+    async function handleRevokeRollClick(rollId) {
+      if (confirmRevokeRollId !== rollId) {
+        confirmRevokeRollId = rollId;
+        renderRollHistoryList();
+        return;
+      }
+      confirmRevokeRollId = null;
+      const targetRoll = state.sharedRolls.find(r => r.rollId === rollId);
+      if (!targetRoll) return;
+
+      targetRoll.revoked = true;
+      saveState();
+      renderRollHistoryList();
+
+      if (isSupabaseConfigured()) {
+        try {
+          await sbFetch(`folio_rolls?roll_id=eq.${encodeURIComponent(rollId)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({
+              is_revoked: true,
+              payload: { series: [], photos: [] }
+            })
+          });
+          showToast('已设为失效撤展，云端图片数据已清空并释放存储空间！');
+        } catch (e) {
+          showToast('云端撤展同步遇到网络波动，稍后可重试');
+        }
+      }
     }
 
     async function createCloudRollLink() {
@@ -1918,6 +2621,8 @@
         const rollId = genId(6);
         const usedSeriesIds = new Set(candidates.map(p => p.seriesId));
         const exportSeries = state.series.filter(s => usedSeriesIds.has(s.id));
+        const seriesMap = Object.fromEntries(state.series.map(s => [s.id, s.name]));
+        const scopeLabel = activeSeriesId === 'ALL' ? '全部精选' : (seriesMap[activeSeriesId] || '影集底片');
 
         const payload = {
           series: exportSeries,
@@ -1937,18 +2642,29 @@
 
         await sbFetch('folio_rolls', {
           method: 'POST',
-          body: JSON.stringify({ roll_id: rollId, payload })
+          body: JSON.stringify({ roll_id: rollId, payload, is_revoked: false })
         });
+
+        const nowStr = new Date().toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+        state.sharedRolls.unshift({
+          rollId,
+          scopeLabel,
+          photoIds: candidates.map(p => p.id),
+          createdAt: nowStr,
+          revoked: false
+        });
+        saveState();
 
         const baseUrl = `${window.location.origin}${window.location.pathname}`;
         const shareUrl = `${baseUrl}?roll=${rollId}`;
         document.getElementById('shareUrlOutput').value = shareUrl;
+        renderRollHistoryList();
         showToast('暗房短链接已生成！复制后可在任意平台直接发送');
       } catch (e) {
         showToast('生成链接失败：' + e.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = '✨ 生成干净暗房分享链接';
+        btn.textContent = '✨ 冲印新的暗房分享链接';
       }
     }
 
@@ -1969,6 +2685,264 @@
       }
     }
 
+    // =================================================================
+    // 暗房聚光灯 · 公共展厅引擎（暗灯盲评 -> 打分亮灯 -> 7天周期自动清理 -> 一键撤展）
+    // =================================================================
+    async function syncPhotoToPublicSpotlight(photo, isUpdate = false) {
+      if (!isSupabaseConfigured()) return;
+      const seriesMap = Object.fromEntries(state.series.map(s => [s.id, s.name]));
+      const meta = getCondensedMeta(photo, seriesMap[photo.seriesId] || '精选单品');
+      const cityLabel = photo.geoPrivacy === 'city' ? (photo.geoText || '城市级') : (photo.geoPrivacy === 'friend_exact' ? '匿名地点' : '隐藏地点');
+
+      try {
+        const existing = await sbFetch(`folio_public?photo_id=eq.${encodeURIComponent(photo.id)}&select=id`);
+        if (existing && existing.length > 0) {
+          await sbFetch(`folio_public?photo_id=eq.${encodeURIComponent(photo.id)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({
+              title: photo.title,
+              note: photo.note || '',
+              exif_capsule: `${meta.shortCam} · ${meta.shortLens}`,
+              exif_full: `${photo.camera} · ${photo.lens}`,
+              city_label: cityLabel,
+              author_score: photo.selfScore
+            })
+          });
+        } else {
+          await sbFetch('folio_public', {
+            method: 'POST',
+            body: JSON.stringify({
+              roll_code: genId(6),
+              photo_id: photo.id,
+              owner_token: getOwnerToken(),
+              title: photo.title,
+              note: photo.note || '',
+              image_data: photo.img,
+              exif_capsule: `${meta.shortCam} · ${meta.shortLens}`,
+              exif_full: `${photo.camera} · ${photo.lens}`,
+              city_label: cityLabel,
+              author_score: photo.selfScore,
+              reviews: []
+            })
+          });
+        }
+      } catch (e) {
+        showToast('公共展厅同步失败：' + e.message);
+      }
+    }
+
+    async function withdrawPhotoFromPublicSpotlight(photoId) {
+      if (!isSupabaseConfigured()) return;
+      try {
+        await sbFetch(`folio_public?photo_id=eq.${encodeURIComponent(photoId)}`, {
+          method: 'DELETE'
+        });
+      } catch (e) {}
+    }
+
+    async function cleanupExpiredPublicItemsSilently() {
+      if (!isSupabaseConfigured()) return;
+      try {
+        const nowIso = new Date().toISOString();
+        await sbFetch(`folio_public?expires_at=lt.${encodeURIComponent(nowIso)}`, {
+          method: 'DELETE'
+        });
+      } catch (e) {}
+    }
+
+    function toggleSpotlightGallery(force) {
+      isSpotlightOpen = typeof force === 'boolean' ? force : !isSpotlightOpen;
+      document.getElementById('spotlightShell').classList.toggle('open', isSpotlightOpen);
+      document.getElementById('workbenchMain').style.display = isSpotlightOpen ? 'none' : 'grid';
+      if (isSpotlightOpen) {
+        loadPublicSpotlight();
+      }
+    }
+
+    function handleAdminSecretTap() {
+      adminTapCount++;
+      if (adminTapCount >= 5) {
+        adminTapCount = 0;
+        const code = prompt('请输入暗房守护者口令以启用周期强制下架权限：');
+        if (code === ADMIN_PASSCODE) {
+          isAdminUnlocked = true;
+          showToast('🛡️ 已解锁守护者管理模式，可随时强制撤展清理任一展品');
+          renderSpotlightStage();
+        } else if (code !== null) {
+          showToast('口令不匹配');
+        }
+      }
+    }
+
+    async function loadPublicSpotlight(manualRefresh = false) {
+      const mount = document.getElementById('spotlightStageMount');
+      mount.innerHTML = `<div style="text-align:center; padding:40px; color:var(--text-sub);">🕯️ 正在推开暗房公共展厅的门…</div>`;
+
+      await cleanupExpiredPublicItemsSilently();
+
+      try {
+        const nowIso = new Date().toISOString();
+        const rows = await sbFetch(`folio_public?expires_at=gt.${encodeURIComponent(nowIso)}&order=created_at.desc&select=*`);
+        publicItems = rows || [];
+        if (activeSpotlightIdx >= publicItems.length) activeSpotlightIdx = 0;
+        renderSpotlightStage();
+        if (manualRefresh) showToast(`展厅已刷新，当前展出 ${publicItems.length} 幅精选画作`);
+      } catch (e) {
+        mount.innerHTML = `<div style="text-align:center; padding:40px; color:var(--danger);">载入公共展厅失败：${e.message}</div>`;
+      }
+    }
+
+    function renderSpotlightStage() {
+      const thumbsEl = document.getElementById('spotlightThumbs');
+      const mount = document.getElementById('spotlightStageMount');
+
+      if (!publicItems.length) {
+        thumbsEl.innerHTML = '';
+        mount.innerHTML = `
+          <div style="background:#FFF; border:1px solid var(--border); border-radius:16px; padding:42px 20px; text-align:center; display:flex; flex-direction:column; gap:10px; align-items:center;">
+            <div style="font-size:32px;">🕯️</div>
+            <strong style="font-size:16px;">公共暗房展厅暂时虚位以待</strong>
+            <p style="font-size:13.5px; color:var(--text-sub); max-width:420px;">
+              在工作台选中任意一张你上传的作品，点击「✎ 编辑手记/参数/展厅」并勾选投递至公共展厅，它就会出现在这里接受同好盲评。
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      thumbsEl.innerHTML = publicItems.map((item, idx) => `
+        <div class="sp-thumb ${idx === activeSpotlightIdx ? 'active' : ''}" onclick="activeSpotlightIdx=${idx}; renderSpotlightStage();">
+          <img src="${item.image_data}" alt="${item.title}" draggable="false">
+        </div>
+      `).join('');
+
+      const item = publicItems[activeSpotlightIdx];
+      const isMine = item.owner_token === getOwnerToken();
+      const isLit = isMine || isAdminUnlocked || spotlightLitSet.has(item.id);
+      const reviews = Array.isArray(item.reviews) ? item.reviews : [];
+      const peerAvg = reviews.length
+        ? (reviews.reduce((s, r) => s + Number(r.score || 0), 0) / reviews.length).toFixed(1)
+        : '暂无';
+      const expDate = item.expires_at ? new Date(item.expires_at).toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' }) : '7日后';
+
+      mount.innerHTML = `
+        <div class="spotlight-stage-card ${isLit ? 'lit' : ''}">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <h3 style="font-size:18px; color:#FFF9EE;">${item.title || '无题精选'}</h3>
+              <div style="font-size:12px; color:#B8AE9E; margin-top:3px;">展期截止：${expDate} 自动轮换下架 · 已获 ${reviews.length} 条盲评</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              ${isMine ? `<button class="danger-ghost" onclick="withdrawFromSpotlightView('${item.id}', '${item.photo_id}')">🚫 撤展下架</button>` : ''}
+              ${(!isMine && isAdminUnlocked) ? `<button class="danger-ghost" onclick="withdrawFromSpotlightView('${item.id}', '${item.photo_id}')">🛡️ 守护者强制撤展</button>` : ''}
+            </div>
+          </div>
+
+          <div class="spotlight-frame">
+            <img src="${item.image_data}" alt="${item.title}" draggable="false">
+            <div class="img-shield"></div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <span class="spotlight-pill">📷 ${item.exif_capsule || '精选画作'}</span>
+            <span class="spotlight-pill">📍 ${item.city_label || '城市级'}</span>
+          </div>
+
+          <div class="spotlight-note-box">
+            <div style="font-size:12px; color:#E5B567; font-weight:600; margin-bottom:4px;">✍️ 拍摄者手记</div>
+            <div>${item.note || '拍摄者将这一帧留给画面自己说话。'}</div>
+          </div>
+
+          ${!isLit ? `
+            <div class="spotlight-blind-box">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:13.5px; color:#F4D59A; font-weight:600;">🌑 暗灯盲评中 · 拖动滑块打分后为你点亮聚光灯</span>
+                <strong id="spSliderVal" style="color:#E5B567; font-size:16px;">4.5 ★</strong>
+              </div>
+              <input type="range" id="spScoreSlider" min="1" max="5" step="0.1" value="4.5" style="accent-color:#E5B567;"
+                oninput="document.getElementById('spSliderVal').textContent = parseFloat(this.value).toFixed(1) + ' ★'">
+              <input type="text" id="spNickInput" maxlength="8" placeholder="可选：留个 2~4 字临时署名（留空则匿名）" style="background:rgba(255,255,255,0.08); color:#FFF; border-color:rgba(255,255,255,0.18);">
+              <div class="peer-input-row" style="margin-top:0;">
+                <input type="text" id="spCommentInput" placeholder="写一句看片直觉感受，提交后立刻亮灯揭晓自评分与大家评语…" style="background:rgba(255,255,255,0.08); color:#FFF; border-color:rgba(255,255,255,0.18);">
+                <button class="primary" id="spSubmitBtn" style="background:#E5B567; color:#1C1915; border:none; font-weight:700;" onclick="submitSpotlightReview('${item.id}')">💡 提交打分并亮灯</button>
+              </div>
+            </div>
+          ` : `
+            <div class="spotlight-lit-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <span style="font-size:14px; font-weight:700; color:#F4D59A;">💡 聚光灯已亮起 · 揭晓暗房回响</span>
+                <span style="font-size:13px; color:#EFE9DD;">
+                  拍摄者自评 <strong style="color:#E5B567;">${Number(item.author_score).toFixed(1)}★</strong> ｜ 展厅均分 <strong style="color:#8EC5E8;">${peerAvg}★</strong>
+                </span>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:8px; margin-top:4px;">
+                ${reviews.length ? reviews.map(r => `
+                  <div style="background:rgba(0,0,0,0.28); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:10px 12px;">
+                    <div style="display:flex; justify-content:space-between; font-size:12px; color:#E5B567; margin-bottom:4px;">
+                      <span>${r.nick ? `「${r.nick}」` : '看展同好'}</span>
+                      <span>${Number(r.score).toFixed(1)} ★</span>
+                    </div>
+                    <div style="font-size:13.5px; color:#EFE9DD;">${r.text || '（默默点亮了一盏高分）'}</div>
+                  </div>
+                `).join('') : `<div style="font-size:13px; color:#B8AE9E;">你是第一位推门点亮这幅作品的朋友！</div>`}
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    async function submitSpotlightReview(publicId) {
+      const item = publicItems.find(x => x.id === publicId);
+      if (!item) return;
+
+      const score = parseFloat(document.getElementById('spScoreSlider').value);
+      const nick = (document.getElementById('spNickInput').value || '').trim().slice(0, 8);
+      const text = (document.getElementById('spCommentInput').value || '').trim();
+
+      const btn = document.getElementById('spSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = '点亮中…';
+
+      const nextReviews = [
+        { nick, score, text, at: new Date().toISOString() },
+        ...(Array.isArray(item.reviews) ? item.reviews : [])
+      ];
+
+      try {
+        await sbFetch(`folio_public?id=eq.${encodeURIComponent(publicId)}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ reviews: nextReviews })
+        });
+        item.reviews = nextReviews;
+        spotlightLitSet.add(publicId);
+        renderSpotlightStage();
+        showToast(`💡 聚光灯已亮起！为你揭晓作者自评分 ${Number(item.author_score).toFixed(1)}★`);
+      } catch (e) {
+        btn.disabled = false;
+        btn.textContent = '💡 提交打分并亮灯';
+        showToast('提交失败：' + e.message);
+      }
+    }
+
+    async function withdrawFromSpotlightView(publicId, photoId) {
+      try {
+        await sbFetch(`folio_public?id=eq.${encodeURIComponent(publicId)}`, { method: 'DELETE' });
+        publicItems = publicItems.filter(x => x.id !== publicId);
+        const localPhoto = state.photos.find(p => p.id === photoId);
+        if (localPhoto) {
+          localPhoto.isPublic = false;
+          saveState();
+          renderAll();
+        }
+        if (activeSpotlightIdx >= publicItems.length) activeSpotlightIdx = 0;
+        renderSpotlightStage();
+        showToast('已撤展下架并释放云端存储空间！');
+      } catch (e) {
+        showToast('撤展失败：' + e.message);
+      }
+    }
+
     function renderAll() {
       renderSeriesBar();
       renderLeftView();
@@ -1977,6 +2951,7 @@
 
     setupModeUI();
     renderAll();
+    initOnboardingRitual();
     initCloudSync();
   </script>
 </body>
