@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>暗房回信 · Folio v3.5</title>
+  <title>暗房回信 · Folio v3.6</title>
   <style>
     :root {
       --bg: #F6F4EF;
@@ -23,6 +23,10 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Inter", sans-serif;
       background: var(--bg);
@@ -68,7 +72,7 @@
     .pill-btn.active { background: var(--accent); color: #FFF; border-color: var(--accent); }
 
     main.app-main {
-      max-width: 1280px;
+      max-width: 1320px;
       margin: 0 auto;
       padding: 14px 14px 86px;
       display: flex;
@@ -132,7 +136,7 @@
 
       main.app-main {
         margin-left: var(--sidebar-w);
-        padding: 22px 26px 40px;
+        padding: 22px 28px 44px;
       }
       .studio-split:not(.hidden-view) {
         display: grid;
@@ -142,7 +146,7 @@
       }
       .inbox-split:not(.hidden-view) {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         gap: 16px;
         align-items: start;
       }
@@ -154,6 +158,7 @@
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       padding: 15px;
+      min-width: 0;
     }
 
     /* 受邀看片横幅 */
@@ -262,10 +267,10 @@
     }
     .photo-node.focused.mode-peer .node-badge { background: var(--peer-blue); }
 
-    /* 个人选片手记网格：限高框内滚动（防止无限向下拉伸页面） */
+    /* 个人选片手记网格：限高框内滚动 */
     .journal-grid {
       display: none;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       max-height: 368px;
       overflow-y: auto;
@@ -274,11 +279,11 @@
     }
     .journal-card {
       border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
-      background: #FAF9F6; cursor: pointer; display: flex; flex-direction: column;
+      background: #FAF9F6; cursor: pointer; display: flex; flex-direction: column; min-width: 0;
     }
     .journal-card.selected { outline: 2px solid var(--accent); }
     .journal-card img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; }
-    .journal-card-body { padding: 8px 10px; font-size: 12px; }
+    .journal-card-body { padding: 8px 10px; font-size: 12px; min-width: 0; }
 
     /* 当前作品详情卡片 + 点击看完整原比例提示 */
     .detail-photo-frame {
@@ -320,32 +325,46 @@
     .bar-fill { height: 100%; border-radius: 99px; transition: width 0.35s ease; }
     .peer-bubble { background: #F4F7FA; border: 1px solid #E2E9F0; border-radius: 10px; padding: 9px 11px; font-size: 13px; }
 
-    /* 美术馆双列画廊墙 (Gallery Wall) */
+    /* ================= 美术馆双列画廊墙 (严格 minmax(0,1fr) 防手机端横向溢出) ================= */
     .gallery-header-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 15px; display: flex; flex-direction: column; gap: 10px;
     }
-    .gallery-wall-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; align-items: start; }
-    @media (min-width: 720px) { .gallery-wall-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
-    .museum-frame {
-      background: #FFFFFF; border: 1px solid #E2DDD2; border-radius: 12px; padding: 8px 8px 10px;
-      box-shadow: 0 6px 20px rgba(28, 27, 25, 0.05); cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease; display: flex; flex-direction: column; gap: 8px;
+    .gallery-wall-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      align-items: start;
+      width: 100%;
     }
-    .museum-frame:nth-child(even) { margin-top: 14px; }
+    @media (min-width: 720px) {
+      .gallery-wall-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+    }
+    .museum-frame {
+      background: #FFFFFF; border: 1px solid #E2DDD2; border-radius: 12px; padding: 7px 7px 9px;
+      box-shadow: 0 6px 20px rgba(28, 27, 25, 0.05); cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease; display: flex; flex-direction: column; gap: 7px;
+      min-width: 0;
+      width: 100%;
+    }
+    .museum-frame:nth-child(even) { margin-top: 12px; }
     .museum-frame:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(28, 27, 25, 0.09); }
     .museum-mat { position: relative; width: 100%; aspect-ratio: 4/5; border-radius: 7px; overflow: hidden; background: #1A1918; }
     .museum-frame:nth-child(3n+1) .museum-mat { aspect-ratio: 1/1; }
     .museum-mat img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .museum-placard { display: flex; flex-direction: column; gap: 3px; padding: 0 2px; }
+    .museum-placard { display: flex; flex-direction: column; gap: 3px; padding: 0 2px; min-width: 0; }
     .museum-title { font-size: 13px; font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .museum-sub { font-size: 11px; color: var(--text-sub); display: flex; justify-content: space-between; align-items: center; gap: 4px; }
-    .museum-tag { font-size: 10.5px; padding: 1.5px 6px; border-radius: 99px; background: var(--bg); color: var(--text-sub); white-space: nowrap; }
+    .museum-sub { font-size: 11px; color: var(--text-sub); display: flex; justify-content: space-between; align-items: center; gap: 4px; min-width: 0; }
+    .museum-meta-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .museum-tag { font-size: 10px; padding: 1.5px 6px; border-radius: 99px; background: var(--bg); color: var(--text-sub); white-space: nowrap; flex-shrink: 0; }
     .museum-tag.reviewed { background: #E8F1F7; color: var(--peer-blue); font-weight: 600; }
 
-    /* ================= 独立「说明书 + 创作手记 Blog」杂志长文阅读视图 ================= */
+    /* ================= 独立「说明书 + 创作手记 Blog」杂志长文阅读视图（大屏舒展） ================= */
     .blog-reader {
-      max-width: 740px;
+      max-width: 1020px;
       margin: 0 auto;
       width: 100%;
       background: var(--surface);
@@ -355,7 +374,10 @@
       padding: 24px 22px 32px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 22px;
+    }
+    @media (min-width: 860px) {
+      .blog-reader { padding: 32px 38px 42px; }
     }
     .blog-kicker {
       font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
@@ -366,7 +388,7 @@
     }
     .blog-lead {
       font-size: 14px; color: var(--text-sub); line-height: 1.75; border-left: 3px solid var(--gold);
-      padding-left: 12px; background: #FBF9F4; padding-top: 8px; padding-bottom: 8px; border-radius: 0 8px 8px 0;
+      padding: 10px 14px; background: #FBF9F4; border-radius: 0 8px 8px 0;
     }
     .blog-section h3 {
       font-size: 16px; font-weight: 700; color: var(--text-main); margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
@@ -375,23 +397,38 @@
       font-size: 13.8px; color: var(--text-sub); line-height: 1.78; margin-bottom: 10px;
     }
     .quadrant-guide-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 8px 0 4px;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 10px 0 4px;
+    }
+    @media (min-width: 960px) {
+      .quadrant-guide-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
     .q-guide-card {
-      background: #FCFBF8; border: 1px solid var(--border); border-radius: 11px; padding: 10px 11px;
+      background: #FCFBF8; border: 1px solid var(--border); border-radius: 11px; padding: 11px 12px;
       font-size: 12.2px; line-height: 1.55; color: var(--text-sub);
     }
-    .q-guide-card strong { display: block; font-size: 12.8px; color: var(--text-main); margin-bottom: 3px; }
+    .q-guide-card strong { display: block; font-size: 12.8px; color: var(--text-main); margin-bottom: 4px; }
     .manual-grid {
-      display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 6px;
+      display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 8px;
     }
-    @media (min-width: 640px) { .manual-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 680px) { .manual-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     .manual-step {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
-      display: flex; flex-direction: column; gap: 5px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      display: flex; flex-direction: column; gap: 6px;
     }
     .manual-step strong { font-size: 13.5px; color: var(--text-main); }
-    .manual-step span { font-size: 12px; color: var(--text-sub); line-height: 1.55; }
+    .manual-step span { font-size: 12.3px; color: var(--text-sub); line-height: 1.58; }
+
+    /* ================= 暗房寄存柜 (Locker) 专属样式 ================= */
+    .locker-card {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FAF8F3 100%);
+      border: 1px solid #DFD7C8;
+    }
+    .locker-key-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; border-radius: 11px; background: #23211E; color: #F7F1E5;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 14px; font-weight: 700; letter-spacing: 0.06em;
+    }
 
     /* 表单与按钮 */
     .btn-primary {
@@ -515,7 +552,7 @@
   <div>
     <div class="brand" style="padding:0 4px;">
       <h1 id="sideBrandTitle">暗房回信 · Folio</h1>
-      <span class="ver-pill">v3.5</span>
+      <span class="ver-pill">v3.6</span>
     </div>
     <div style="font-size:11.5px; color:var(--text-mute); padding:2px 4px 0;" id="sideBrandSub">慢半拍选片 · 审美视差罗盘</div>
 
@@ -554,7 +591,7 @@
 <header class="mobile-header">
   <div class="brand">
     <h1 id="brandTitle">暗房回信 · Folio</h1>
-    <span class="ver-pill">v3.5</span>
+    <span class="ver-pill">v3.6</span>
   </div>
   <div class="header-actions">
     <button class="pill-btn" id="blindBtn" onclick="toggleBlindMode()">🙈 盲评:关</button>
@@ -623,11 +660,11 @@
         <div id="nodesLayer"></div>
       </div>
 
-      <!-- 个人选片手记网格（限高框内滑动） -->
+      <!-- 个人选片手记网格 -->
       <div class="journal-grid" id="journalGrid" style="margin-top:10px;"></div>
     </div>
 
-    <!-- 右栏：当前选中作品详情卡（点击图片看完整原比例大图） -->
+    <!-- 右栏：当前选中作品详情卡 -->
     <div class="card" id="detailCard">
       <div class="detail-photo-frame" onclick="openDetailLightbox()">
         <img id="detailImg" src="" alt="" />
@@ -694,7 +731,7 @@
         <button class="info-trigger" onclick="toggleInfo('infoGallery', this)">i</button>
       </div>
       <div class="info-drawer" id="infoGallery">
-        画廊以双列画框安静陈列同好投递的原创摄影作品（无评论区噪音，每件展出 30 天自动轮换）。点开任意画作可直接阅读拍摄者独白、对比作者自评与大众综合均分，也可点击图片查看完整原比例大图。
+        画廊以双列画框安静陈列同好投递的原创摄影作品（无评论区噪音，每件展出 30 天自动轮换）。点开任意画作可直接阅读拍摄者独白、查看它在四象限罗盘中的气质落点，也可点击图片查看完整原比例大图。
       </div>
 
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; max-width:460px;">
@@ -706,7 +743,7 @@
     <div class="gallery-wall-grid" id="galleryWallGrid"></div>
   </section>
 
-  <!-- ================= TAB 3: 回信与足迹 (Inbox & Footprints) ================= -->
+  <!-- ================= TAB 3: 回信、足迹与暗房寄存柜 (Inbox, Footprints & Locker) ================= -->
   <section id="viewInbox" class="hidden-view" style="flex-direction:column; gap:14px;">
     <div class="seg-tabs" style="max-width:440px;">
       <button class="seg-btn active" id="inboxTabReceived" onclick="switchInboxSub('received')">📥 收到的回信与卷宗</button>
@@ -714,24 +751,61 @@
     </div>
 
     <div id="inboxPanelReceived" class="inbox-split">
-      <div class="card">
-        <div class="title-with-info">
-          <h3 style="font-size:15px; font-weight:700;" id="lblRollTitle">🔗 冲印暗房短链接 & 底片卷宗</h3>
-          <button class="info-trigger" onclick="toggleInfo('infoRoll', this)">i</button>
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <!-- 卡片 A：冲印短链接 -->
+        <div class="card">
+          <div class="title-with-info">
+            <h3 style="font-size:15px; font-weight:700;" id="lblRollTitle">🔗 冲印暗房短链接 & 底片卷宗</h3>
+            <button class="info-trigger" onclick="toggleInfo('infoRoll', this)">i</button>
+          </div>
+          <div class="info-drawer" id="infoRoll">
+            生成干净的只读看片链接发给同好盲评（30 天有效）。你可以随时复制旧链接，或点击「销毁」从云端撤回不再对外展示的底片。
+          </div>
+          <div style="margin-top:10px; padding:10px; border-radius:11px; background:var(--bg); display:flex; flex-direction:column; gap:8px;">
+            <span style="font-size:12px; color:var(--text-sub);" id="rollScopeText">当前打包范围：全部精选（30 天展期）</span>
+            <button class="btn-primary" id="btnCreateRoll" onclick="createShareRoll()">✨ 冲印新的暗房分享链接</button>
+          </div>
+          <div style="margin-top:12px;">
+            <div style="font-size:12.5px; font-weight:700; margin-bottom:6px;" id="lblRollList">🎞️ 已冲印底片卷宗</div>
+            <div id="rollHistoryList" style="font-size:12.5px; color:var(--text-sub);">暂无已冲印卷宗</div>
+          </div>
         </div>
-        <div class="info-drawer" id="infoRoll">
-          生成干净的只读看片链接发给同好盲评（30 天有效）。你可以随时复制旧链接，或点击「销毁」从云端撤回不再对外展示的底片。
-        </div>
-        <div style="margin-top:10px; padding:10px; border-radius:11px; background:var(--bg); display:flex; flex-direction:column; gap:8px;">
-          <span style="font-size:12px; color:var(--text-sub);" id="rollScopeText">当前打包范围：全部精选（30 天展期）</span>
-          <button class="btn-primary" id="btnCreateRoll" onclick="createShareRoll()">✨ 冲印新的暗房分享链接</button>
-        </div>
-        <div style="margin-top:12px;">
-          <div style="font-size:12.5px; font-weight:700; margin-bottom:6px;" id="lblRollList">🎞️ 已冲印底片卷宗</div>
-          <div id="rollHistoryList" style="font-size:12.5px; color:var(--text-sub);">暂无已冲印卷宗</div>
+
+        <!-- 卡片 B：暗房寄存柜 (Locker) -->
+        <div class="card locker-card">
+          <div class="title-with-info">
+            <h3 style="font-size:15px; font-weight:700;" id="lblLockerTitle">🔐 暗房寄存柜 · 跨设备保险箱</h3>
+            <button class="info-trigger" onclick="toggleInfo('infoLocker', this)">i</button>
+          </div>
+          <div class="info-drawer" id="infoLocker">
+            无需注册账号，租用寄存柜后会获得一把专属取件密钥（保留 30 天，每次同步自动顺延）。清理浏览器缓存前先存入，或在新手机上输入取件密钥即可一键恢复全部照片、手记与足迹。
+          </div>
+
+          <!-- 当前已绑定的寄存柜视图 -->
+          <div id="lockerBoundArea" style="display:none; flex-direction:column; gap:9px; margin-top:10px;">
+            <div class="locker-key-box">
+              <span id="lockerActiveCode">LOCK-XXXX-XXXX</span>
+              <button class="pill-btn" style="height:26px; font-size:11px;" onclick="copyLockerKey()">📋 复制密钥</button>
+            </div>
+            <div style="font-size:11.5px; color:var(--text-sub);" id="lockerSyncMeta">最近同步：尚未同步</div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+              <button class="btn-primary" style="height:38px;" id="btnSyncLocker" onclick="syncToLocker()">☁️ 同步更新存档</button>
+              <button class="btn-outline btn-danger-outline" style="height:38px;" onclick="releaseLocker()">🗑️ 退租并销毁</button>
+            </div>
+          </div>
+
+          <!-- 未绑定时的租用 / 凭密钥取回视图 -->
+          <div id="lockerUnboundArea" style="display:flex; flex-direction:column; gap:9px; margin-top:10px;">
+            <button class="btn-primary" id="btnRentLocker" onclick="rentAndSyncLocker()">🗝️ 租用寄存柜并存入当前暗房</button>
+            <div style="display:flex; gap:6px; align-items:center; padding-top:6px; border-top:1px dashed var(--border);">
+              <input type="text" id="restoreLockerInput" placeholder="已有密钥？输入 LOCK-XXXX-XXXX 取回" style="font-size:12.5px;" />
+              <button class="btn-outline" style="height:38px; flex-shrink:0;" id="btnRestoreLocker" onclick="restoreFromLocker()">取回续用</button>
+            </div>
+          </div>
         </div>
       </div>
 
+      <!-- 右列：显影回信 -->
       <div class="card">
         <div class="title-with-info">
           <h3 style="font-size:15px; font-weight:700;" id="lblDevelopTitle">🎞️ 显影已收到的回信</h3>
@@ -749,7 +823,7 @@
       </div>
     </div>
 
-    <div id="inboxPanelSent" class="card hidden-view" style="max-width:680px;">
+    <div id="inboxPanelSent" class="card hidden-view" style="max-width:740px;">
       <div class="title-with-info">
         <h3 style="font-size:15px; font-weight:700;" id="lblFootprintTitle">📤 我寄出的盲评足迹</h3>
         <button class="info-trigger" onclick="toggleInfo('infoFootprint', this)">i</button>
@@ -800,7 +874,7 @@
   </div>
 </div>
 
-<!-- ================= 弹窗 1：挑片上传（选完照片后虚线框收敛为右上角换图胶囊） ================= -->
+<!-- ================= 弹窗 1：挑片上传 ================= -->
 <div class="modal-backdrop" id="uploadModal">
   <div class="modal-box">
     <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -912,7 +986,7 @@
       <button class="pill-btn" onclick="closeModal('exhibitConfirmModal')">✕</button>
     </div>
     <p style="font-size:13px; color:var(--text-sub); line-height:1.6;">
-      作品投递后将在公共画廊公开展示 <strong>30 天</strong>，同步展示你的拍摄者手记、自评分与已收到的同好均分。
+      作品投递后将在公共画廊公开展示 <strong>30 天</strong>，同步展示你的拍摄者手记、自评分与四象限气质落点。
     </p>
     <label style="display:flex; align-items:flex-start; gap:8px; font-size:12.5px; color:var(--text-main); background:#FBF8F1; border:1px solid #E6DEC8; padding:10px; border-radius:10px; cursor:pointer;">
       <input type="checkbox" id="exhibitAgreeCheck" style="margin-top:3px; width:16px; height:16px;" />
@@ -922,7 +996,7 @@
   </div>
 </div>
 
-<!-- ================= 弹窗 4：画廊单幅看画（直显作者独白 + 纯数字投分 + 异常举报） ================= -->
+<!-- ================= 弹窗 4：画廊单幅看画（直显作者独白 + 象限气质标签 + 纯数字投分） ================= -->
 <div class="modal-backdrop" id="galleryItemModal">
   <div class="modal-box">
     <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -947,9 +1021,9 @@
     </div>
 
     <div style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:11px; display:flex; flex-direction:column; gap:8px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px; flex-wrap:wrap; gap:4px;">
         <span style="font-weight:700; color:var(--peer-blue);" id="galAvgSummary">大众综合评分：--</span>
-        <span style="font-size:11.5px; color:var(--text-mute);" id="galVoteCountText">0 人打分</span>
+        <span style="font-size:11.5px; color:var(--gold); font-weight:600;" id="galQuadrantBadge">🧭 象限：待众评定位</span>
       </div>
 
       <div id="galQuickRateRow" style="display:flex; flex-direction:column; gap:7px; padding-top:7px; border-top:1px dashed var(--border);">
@@ -1185,6 +1259,7 @@
     if (tab === 'gallery') loadPublicGallery(false);
     if (tab === 'inbox') {
       renderRollHistory();
+      renderLockerPanel();
       renderFootprints();
     }
     if (updateHash) syncRouteHash();
@@ -1309,7 +1384,6 @@
       focusBar.classList.remove('active');
     }
 
-    // 统计相同坐标簇，自动进行扇形微散开避免叠死
     const coordList = state.photos.map(p => ({ photo: p, ...getNodeCoords(p) }));
     const bucketCounts = {};
     const bucketSeen = {};
@@ -1487,6 +1561,21 @@
     return item.img || item.image_data || '';
   }
 
+  function computeQuadrantLabel(selfScore, scores) {
+    const s = Number(selfScore || 4.5);
+    if (!scores || scores.length === 0) {
+      return `🧭 罗盘基准位：自评 ${s.toFixed(1)}★ · 待众评定位`;
+    }
+    const avg = scores.reduce((a, b) => a + Number(b), 0) / scores.length;
+    const gap = Math.abs(s - avg).toFixed(1);
+    let quad = '↗ 双高共识神作区';
+    if (s >= 3.0 && avg >= 3.0) quad = '↗ 双高共识神作区';
+    else if (s < 3.0 && avg >= 3.0) quad = '↖ 意外惊喜·友赞我平';
+    else if (s >= 3.0 && avg < 3.0) quad = '↘ 自我偏爱·我爱友平';
+    else quad = '↙ 练手草稿区';
+    return `${quad} · 视差 ${gap} 分`;
+  }
+
   async function loadPublicGallery(notify = false) {
     const grid = document.getElementById('galleryWallGrid');
     if (!isSupabaseReady()) {
@@ -1524,7 +1613,7 @@
               <div class="museum-placard">
                 <div class="museum-title">${item.title || '精选作品'}</div>
                 <div class="museum-sub">
-                  <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${subMeta}</span>
+                  <span class="museum-meta-text">${subMeta}</span>
                   <span class="museum-tag ${isReviewed ? 'reviewed' : ''}">${isReviewed ? '已评 · ' + avgBadge : avgBadge}</span>
                 </div>
               </div>
@@ -1643,9 +1732,11 @@
 
   function updateGalleryScoreDisplay(item) {
     const scores = Array.isArray(item.peer_scores) ? item.peer_scores : [];
-    const avg = scores.length ? (scores.reduce((a, b) => a + Number(b), 0) / scores.length).toFixed(1) + ' ★' : '--';
+    const avg = scores.length
+      ? `${(scores.reduce((a, b) => a + Number(b), 0) / scores.length).toFixed(1)} ★（${scores.length}人）`
+      : '--';
     document.getElementById('galAvgSummary').textContent = `大众综合评分：${avg}`;
-    document.getElementById('galVoteCountText').textContent = scores.length ? `共 ${scores.length} 人打分` : '等待首位观众打分';
+    document.getElementById('galQuadrantBadge').textContent = computeQuadrantLabel(item.self_score, scores);
   }
 
   async function submitGalleryReview() {
@@ -1721,6 +1812,170 @@
       showToast('已撤展下架并释放存储空间');
     } catch (e) {
       showToast('撤展失败：' + e.message);
+    }
+  }
+
+  // ================= 暗房寄存柜 (Locker) 云端存取与跨设备恢复 =================
+  function getLockerMeta() {
+    try {
+      return JSON.parse(localStorage.getItem('folio_locker_meta') || 'null');
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function setLockerMeta(meta) {
+    if (!meta) localStorage.removeItem('folio_locker_meta');
+    else localStorage.setItem('folio_locker_meta', JSON.stringify(meta));
+  }
+
+  function generateHighEntropyLockerCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const part = () => Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+    return `LOCK-${part()}-${part()}`;
+  }
+
+  function renderLockerPanel() {
+    const meta = getLockerMeta();
+    const boundEl = document.getElementById('lockerBoundArea');
+    const unboundEl = document.getElementById('lockerUnboundArea');
+    if (!boundEl || !unboundEl) return;
+
+    if (meta && meta.code) {
+      boundEl.style.display = 'flex';
+      unboundEl.style.display = 'none';
+      document.getElementById('lockerActiveCode').textContent = meta.code;
+      document.getElementById('lockerSyncMeta').textContent = `最近同步：${meta.syncedAt || '刚刚'}（保留 30 天）`;
+    } else {
+      boundEl.style.display = 'none';
+      unboundEl.style.display = 'flex';
+    }
+  }
+
+  function copyLockerKey() {
+    const meta = getLockerMeta();
+    if (!meta?.code) return;
+    navigator.clipboard?.writeText(meta.code).catch(() => {});
+    showToast(`🔑 已复制取件密钥：${meta.code}`);
+  }
+
+  async function rentAndSyncLocker() {
+    if (!isSupabaseReady()) return;
+    const btn = document.getElementById('btnRentLocker');
+    btn.disabled = true;
+    const code = generateHighEntropyLockerCode();
+    try {
+      const snapshot = {
+        series: state.series,
+        photos: state.photos,
+        rolls: state.rolls || [],
+        footprints: state.footprints || [],
+        myPubIds: JSON.parse(localStorage.getItem('folio_my_pub_ids') || '[]')
+      };
+      await sbFetch('folio_lockers', {
+        method: 'POST',
+        body: JSON.stringify({
+          locker_code: code,
+          snapshot: snapshot,
+          updated_at: new Date().toISOString()
+        })
+      });
+      setLockerMeta({ code, syncedAt: new Date().toLocaleString() });
+      renderLockerPanel();
+      navigator.clipboard?.writeText(code).catch(() => {});
+      showToast(`🔐 寄存柜已租用并复制密钥：${code}`);
+    } catch (e) {
+      showToast('寄存柜创建失败（请确认已执行 v3.6 SQL）：' + e.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function syncToLocker() {
+    const meta = getLockerMeta();
+    if (!meta?.code) return;
+    const btn = document.getElementById('btnSyncLocker');
+    btn.disabled = true;
+    try {
+      const snapshot = {
+        series: state.series,
+        photos: state.photos,
+        rolls: state.rolls || [],
+        footprints: state.footprints || [],
+        myPubIds: JSON.parse(localStorage.getItem('folio_my_pub_ids') || '[]')
+      };
+      await sbFetch('folio_lockers', {
+        method: 'PATCH',
+        query: `?locker_code=eq.${encodeURIComponent(meta.code)}`,
+        body: JSON.stringify({
+          snapshot: snapshot,
+          updated_at: new Date().toISOString()
+        })
+      });
+      setLockerMeta({ code: meta.code, syncedAt: new Date().toLocaleString() });
+      renderLockerPanel();
+      showToast('☁️ 最新暗房存档已同步至寄存柜');
+    } catch (e) {
+      showToast('同步失败：' + e.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function restoreFromLocker() {
+    const rawCode = document.getElementById('restoreLockerInput').value.trim().toUpperCase();
+    if (!rawCode) {
+      showToast('请输入取件密钥（例如 LOCK-XXXX-XXXX）');
+      return;
+    }
+    const btn = document.getElementById('btnRestoreLocker');
+    btn.disabled = true;
+    try {
+      const rows = await sbFetch('folio_lockers', {
+        query: `?locker_code=eq.${encodeURIComponent(rawCode)}`
+      });
+      if (!rows || rows.length === 0) {
+        showToast('未找到该寄存柜或存档已退租销毁');
+        return;
+      }
+      const snap = rows[0].snapshot || {};
+      state = {
+        series: snap.series?.length ? snap.series : DEFAULT_SERIES,
+        photos: snap.photos?.length ? snap.photos : SAMPLE_PHOTOS,
+        rolls: snap.rolls || [],
+        footprints: snap.footprints || []
+      };
+      if (Array.isArray(snap.myPubIds)) {
+        localStorage.setItem('folio_my_pub_ids', JSON.stringify(snap.myPubIds));
+      }
+      selectedPhotoId = state.photos[0]?.id || null;
+      saveState();
+      setLockerMeta({ code: rawCode, syncedAt: new Date(rows[0].updated_at || Date.now()).toLocaleString() });
+      renderLockerPanel();
+      renderRollHistory();
+      renderFootprints();
+      renderAll();
+      showToast(`🗝️ 已从寄存柜 ${rawCode} 恢复全部暗房存档！`);
+    } catch (e) {
+      showToast('取回失败：' + e.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function releaseLocker() {
+    const meta = getLockerMeta();
+    if (!meta?.code) return;
+    try {
+      await sbFetch('folio_lockers', {
+        method: 'DELETE',
+        query: `?locker_code=eq.${encodeURIComponent(meta.code)}`
+      }).catch(() => {});
+      setLockerMeta(null);
+      renderLockerPanel();
+      showToast('🗑️ 云端寄存柜已退租并销毁');
+    } catch (e) {
+      showToast('退租失败：' + e.message);
     }
   }
 
@@ -2160,7 +2415,6 @@
     document.getElementById('upNoteInput').value = '';
     document.getElementById('upCityInput').value = '';
 
-    // 选好照片后隐藏顶部虚线框，视觉更干净
     document.getElementById('btnPickFileInitial').style.display = 'none';
     document.getElementById('uploadPreviewWrap').style.display = 'flex';
   }
@@ -2311,15 +2565,15 @@
               <span>Tap any node on the compass to focus and toggle between your Self Position and Crowd Average. Tap the detail image to inspect full uncropped proportions.</span>
             </div>
             <div class="manual-step">
-              <strong>03 / Rolls &amp; Gallery</strong>
-              <span>Generate a <code>?roll=xxxxxx</code> link in Replies for blind peer feedback, or exhibit original works in the 30-day Public Gallery.</span>
+              <strong>03 / Rolls, Locker &amp; Gallery</strong>
+              <span>Generate a <code>?roll=xxxxxx</code> link for blind peer feedback, rent a Darkroom Locker key (<code>LOCK-XXXX-XXXX</code>) to sync across devices, or exhibit in the 30-day Public Gallery.</span>
             </div>
           </div>
         </div>
         <div class="blog-section" style="padding-top:12px; border-top:1px dashed var(--border);">
           <h3>🔒 Privacy &amp; Gallery Guidelines</h3>
           <p>
-            <strong>Local-First &amp; GPS Stripping</strong>: Your library lives locally in your browser with exact GPS coordinates stripped upon compression. Only rolls or gallery submissions sync to the cloud for 30 days.
+            <strong>Local-First &amp; Darkroom Locker</strong>: Your library lives locally in your browser with exact GPS coordinates stripped upon compression. Use the Darkroom Locker in Replies to back up or migrate across devices without creating an account.
           </p>
           <p>
             <strong>Public Gallery Safety</strong>: Only original, lawful photography is permitted. Any visitor can flag inappropriate works; 2 reports automatically hide an item from the exhibition wall.
@@ -2378,15 +2632,15 @@
               <span>在罗盘点击单张作品进入聚焦态，一键在「作者自评位」与「大众均分位」间跃迁对比；点击详情图可全屏查看完整原比例构图。</span>
             </div>
             <div class="manual-step">
-              <strong>03 / 暗房回信与画廊展</strong>
-              <span>在「回信」页冲印 <code>?roll=xxxxxx</code> 短链接邀好友盲评（支持随时销毁链接）；也可投递作品至「公共画廊」参与 30 日安静轮换展。</span>
+              <strong>03 / 暗房回信、寄存柜与画廊</strong>
+              <span>在「回信」页冲印 <code>?roll=xxxxxx</code> 短链接邀好友盲评，或租用「暗房寄存柜」凭密钥跨设备续用，也可投递作品至「公共画廊」参展。</span>
             </div>
           </div>
         </div>
         <div class="blog-section" style="padding-top:12px; border-top:1px dashed var(--border);">
           <h3>🔒 隐私边界与画廊策展公约</h3>
           <p>
-            <strong>本地优先与地理脱敏</strong>：个人作品库默认保存在当前设备浏览器本地，自动剥离原图精确 GPS 经纬度；只有当你主动冲印短链接或投递画廊时，压缩底片才会同步至云端（30 天自动轮换）。
+            <strong>本地优先与寄存柜</strong>：个人作品库默认保存在当前设备浏览器本地，自动剥离原图精确 GPS 经纬度；如需清理浏览器缓存或更换手机，可在「回信」页租用暗房寄存柜，凭取件密钥（<code>LOCK-XXXX-XXXX</code>）随时同步与恢复。
           </p>
           <p>
             <strong>公共画廊安全准则</strong>：公共画廊仅限发布本人原创合规摄影作品，严禁色情、暴力、侵权及广告内容。观众可在详情页点击「🚩 反馈异常内容」，累计 2 次反馈自动从展墙隐匿。
@@ -2413,7 +2667,7 @@
     document.getElementById('sideBtnCurate').textContent = en ? '+ Curate Frame' : '+ 挑片入库';
     document.getElementById('sideTextStudio').textContent = en ? '🧭 Darkroom' : '🧭 暗房工作台';
     document.getElementById('sideTextGallery').textContent = en ? '🖼️ Gallery' : '🖼️ 公共画廊';
-    document.getElementById('sideTextInbox').textContent = en ? '🎞️ Replies' : '🎞️ 分享与回信';
+    document.getElementById('sideTextInbox').textContent = en ? '🎞️ Replies & Locker' : '🎞️ 分享与回信';
     document.getElementById('sideTextGuide').textContent = en ? '📖 Guide & Blog' : '📖 说明书与手记';
     document.getElementById('guideBtn').textContent = en ? '📖 Guide' : '📖 指南';
 
@@ -2446,6 +2700,7 @@
 
     renderGuideContent();
     renderRollHistory();
+    renderLockerPanel();
     renderAll();
   }
 
