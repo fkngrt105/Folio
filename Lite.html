@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Folio Lite" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#141312" />
-  <title>暗房回信 · Folio Lite</title>
-  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Folio%20Lite%22%2C%22short_name%22%3A%22Folio%20Lite%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23141312%22%2C%22theme_color%22%3A%22%23141312%22%7D" />
+  <title>暗房回信 · Folio Lite v1.1</title>
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%E6%9A%97%E6%88%BF%E5%9B%9E%E4%BF%A1%20%C2%B7%20Folio%20Lite%22%2C%22short_name%22%3A%22Folio%20Lite%22%2C%22start_url%22%3A%22.%2Ffolio_lite.html%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait%22%2C%22background_color%22%3A%22%23141312%22%2C%22theme_color%22%3A%22%23141312%22%7D" />
   <script src="https://cdn.jsdelivr.net/npm/exifr/dist/lite.umd.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -57,7 +59,7 @@
     /* ================= 暗房看片台总容器 ================= */
     .loupe-shell {
       min-height: 100dvh;
-      max-width: 720px;
+      max-width: 740px;
       margin: 0 auto;
       padding: calc(10px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
       display: flex;
@@ -66,7 +68,7 @@
       gap: 10px;
     }
 
-    /* 顶部极简看片台标尺栏 */
+    /* 顶部看片台标尺栏 */
     .loupe-header {
       display: flex;
       align-items: center;
@@ -74,15 +76,17 @@
       height: 38px;
       border-bottom: 1px solid var(--line);
       padding-bottom: 8px;
+      gap: 6px;
     }
     .brand-mono {
       font-family: var(--mono);
       font-size: 12px;
       font-weight: 700;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.6px;
       display: flex;
       align-items: center;
       gap: 6px;
+      white-space: nowrap;
     }
     .rec-dot {
       width: 7px;
@@ -93,11 +97,14 @@
     .header-tools {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
+    .header-tools::-webkit-scrollbar { display: none; }
     .chip-btn {
       height: 28px;
-      padding: 0 10px;
+      padding: 0 9px;
       border-radius: 6px;
       border: 1px solid var(--line);
       background: var(--panel);
@@ -108,6 +115,7 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      white-space: nowrap;
     }
     .chip-btn.active {
       border-color: var(--amber);
@@ -115,7 +123,7 @@
       background: var(--amber-soft);
     }
 
-    /* ================= 主看片画布（无裁切原比例 + 双击放大镜） ================= */
+    /* ================= 主看片画布（无裁切原比例 + 双击放大镜 + 左右滑切帧） ================= */
     .lightbox-stage {
       flex: 1;
       display: flex;
@@ -125,7 +133,7 @@
     }
     .frame-viewport {
       width: 100%;
-      height: 46dvh;
+      height: 45dvh;
       background: #0D0C0B;
       border: 1px solid var(--line);
       border-radius: 8px;
@@ -135,6 +143,7 @@
       justify-content: center;
       position: relative;
       cursor: zoom-in;
+      touch-action: pan-y;
     }
     body.gallery-light .frame-viewport {
       background: #EAEAE6;
@@ -145,6 +154,8 @@
       object-fit: contain;
       display: block;
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      user-select: none;
+      -webkit-user-drag: none;
     }
     .frame-viewport.zoomed { cursor: zoom-out; }
     .frame-viewport.zoomed img { transform: scale(1.75); }
@@ -155,8 +166,8 @@
       left: 10px;
       font-family: var(--mono);
       font-size: 10.5px;
-      color: rgba(255,255,255,0.75);
-      background: rgba(15,14,13,0.65);
+      color: rgba(255,255,255,0.8);
+      background: rgba(15,14,13,0.68);
       padding: 2px 7px;
       border-radius: 4px;
       pointer-events: none;
@@ -167,17 +178,17 @@
       right: 10px;
       font-family: var(--mono);
       font-size: 10px;
-      color: rgba(255,255,255,0.5);
+      color: rgba(255,255,255,0.52);
       pointer-events: none;
     }
 
-    /* 左对齐画廊铭牌（彻底区别于居中单词卡片） */
+    /* 左对齐画廊铭牌 + 极细灰度直方图 */
     .placard-row {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
-      padding: 12px 2px 4px;
+      padding: 11px 2px 2px;
     }
     .placard-left {
       min-width: 0;
@@ -205,23 +216,36 @@
     .placard-right {
       text-align: right;
       flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
     }
     .exif-stamp {
       font-family: var(--mono);
       font-size: 10.5px;
       color: var(--sub);
-      line-height: 1.45;
+      line-height: 1.4;
+    }
+    .hist-canvas {
+      width: 84px;
+      height: 18px;
+      margin-top: 4px;
+      border-radius: 3px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      display: block;
     }
     .score-pill-inline {
       display: inline-block;
       margin-top: 4px;
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       color: var(--amber);
       background: var(--amber-soft);
       padding: 2px 7px;
       border-radius: 4px;
+      cursor: pointer;
     }
 
     /* ================= 胶片接触印样过片条（Contact Filmstrip） ================= */
@@ -230,18 +254,14 @@
       border: 1px solid var(--line);
       border-radius: 8px;
       padding: 7px 8px;
-      position: relative;
     }
     .sprocket-holes {
       height: 4px;
       background-image: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 14px);
       margin-bottom: 5px;
-      opacity: 0.8;
+      opacity: 0.85;
     }
-    .sprocket-holes.bottom {
-      margin-bottom: 0;
-      margin-top: 5px;
-    }
+    .sprocket-holes.bottom { margin-bottom: 0; margin-top: 5px; }
     .strip-scroll {
       display: flex;
       gap: 7px;
@@ -261,16 +281,8 @@
       position: relative;
       transition: all 0.15s ease;
     }
-    .strip-frame.selected {
-      opacity: 1;
-      border-color: var(--amber);
-    }
-    .strip-frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .strip-frame.selected { opacity: 1; border-color: var(--amber); }
+    .strip-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .strip-num {
       position: absolute;
       bottom: 1px;
@@ -331,7 +343,7 @@
     .backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.62);
+      background: rgba(0, 0, 0, 0.64);
       backdrop-filter: blur(4px);
       display: flex;
       align-items: flex-end;
@@ -343,7 +355,7 @@
     }
     .sheet {
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       max-height: 88dvh;
       overflow-y: auto;
       background: var(--panel);
@@ -377,6 +389,51 @@
       cursor: pointer;
     }
 
+    /* 双图 A/B 对比视图 */
+    .ab-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .ab-card {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .ab-card img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+
+    /* 访客一键直觉情绪胶囊 */
+    .mood-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .mood-chip {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 99px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--sub);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .mood-chip.selected {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: var(--amber-soft);
+      font-weight: 600;
+    }
+
     /* 视差罗盘 */
     .compass-grid {
       position: relative;
@@ -406,7 +463,7 @@
     .c-dot img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; display: block; }
 
     /* 表单控件 */
-    input[type="text"], textarea {
+    input[type="text"], textarea, select {
       width: 100%;
       padding: 9px 11px;
       border-radius: 8px;
@@ -450,6 +507,7 @@
       font-weight: 700;
       z-index: 150;
       box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      white-space: nowrap;
     }
   </style>
 </head>
@@ -464,13 +522,14 @@
     </div>
     <div class="header-tools">
       <button class="chip-btn" id="seriesFilterBtn" onclick="cycleSeries()">ALL</button>
+      <button class="chip-btn" id="abCompareBtn" onclick="openSheet('abSheet')" title="双图 A/B 挑片对比">⚖️ A/B</button>
       <button class="chip-btn" id="blindToggleBtn" onclick="toggleBlind()">🙈 盲评</button>
       <button class="chip-btn" onclick="toggleTheme()" id="themeBtn" title="暗房/画廊白切换">☀️</button>
-      <button class="chip-btn" onclick="openSheet('vaultSheet')" title="备份与说明">⚙️</button>
+      <button class="chip-btn" onclick="openSheet('vaultSheet')" title="备份与快捷键说明">⚙️</button>
     </div>
   </header>
 
-  <!-- 中央看片画布 + 左对齐画廊铭牌 -->
+  <!-- 中央看片画布 + 左对齐画廊铭牌 + 灰度直方图 -->
   <main class="lightbox-stage" id="mainStage"></main>
 
   <!-- 胶片接触印样过片条 -->
@@ -492,11 +551,22 @@
 
   <!-- 受邀访客盲评底部键 -->
   <footer class="hidden" id="guestControls">
-    <button class="dock-btn primary" style="width:100%;" onclick="openSheet('guestSheet')">🕯️ 凭第一直觉打分并寄出回信</button>
+    <button class="dock-btn primary" style="width:100%;" onclick="openGuestRate()">🕯️ 凭第一直觉打分并寄出回信</button>
   </footer>
 </div>
 
-<!-- ================= 浮层 1：审美视差罗盘 + 导出回信卡 ================= -->
+<!-- ================= 浮层 1：双图 A/B 并排挑片对比 ================= -->
+<div class="backdrop hidden" id="abSheet" onclick="if(event.target===this)closeSheet('abSheet')">
+  <div class="sheet">
+    <div class="sheet-top">
+      <span class="sheet-title">SPLIT COMPARE // 双图 A/B 挑片对比</span>
+      <button class="close-x" onclick="closeSheet('abSheet')">✕</button>
+    </div>
+    <div id="abBody"></div>
+  </div>
+</div>
+
+<!-- ================= 浮层 2：审美视差罗盘 + 导出回信卡 ================= -->
 <div class="backdrop hidden" id="compassSheet" onclick="if(event.target===this)closeSheet('compassSheet')">
   <div class="sheet">
     <div class="sheet-top">
@@ -518,7 +588,7 @@
   </div>
 </div>
 
-<!-- ================= 浮层 2：单帧手记与参数编辑 ================= -->
+<!-- ================= 浮层 3：单帧手记与参数编辑 ================= -->
 <div class="backdrop hidden" id="editSheet" onclick="if(event.target===this)closeSheet('editSheet')">
   <div class="sheet">
     <div class="sheet-top">
@@ -529,7 +599,7 @@
   </div>
 </div>
 
-<!-- ================= 浮层 3：寄出底片短链接 & 显影回信 ================= -->
+<!-- ================= 浮层 4：寄出底片短链接 & 显影回信 ================= -->
 <div class="backdrop hidden" id="dispatchSheet" onclick="if(event.target===this)closeSheet('dispatchSheet')">
   <div class="sheet">
     <div class="sheet-top">
@@ -540,7 +610,7 @@
   </div>
 </div>
 
-<!-- ================= 浮层 4：批量挑片（1～6张） ================= -->
+<!-- ================= 浮层 5：批量挑片（1～6张） ================= -->
 <div class="backdrop hidden" id="batchSheet" onclick="if(event.target===this)closeSheet('batchSheet')">
   <div class="sheet">
     <div class="sheet-top">
@@ -578,27 +648,38 @@
   </div>
 </div>
 
-<!-- ================= 浮层 5：访客盲评打分 ================= -->
+<!-- ================= 浮层 6：零压力访客盲评打分（含一键直觉情绪胶囊） ================= -->
 <div class="backdrop hidden" id="guestSheet" onclick="if(event.target===this)closeSheet('guestSheet')">
   <div class="sheet">
     <div class="sheet-top">
-      <span class="sheet-title">BLIND CRITIQUE // 寄出回信</span>
+      <span class="sheet-title">BLIND CRITIQUE // 零压力盲评</span>
       <button class="close-x" onclick="closeSheet('guestSheet')">✕</button>
     </div>
     <div style="display:flex; flex-direction:column; gap:10px;">
       <div style="display:flex; justify-content:space-between; font-family:var(--mono); font-size:12px;">
-        <span>YOUR SCORE</span><strong id="gScoreTxt">4.5 ★</strong>
+        <span>YOUR INTUITIVE SCORE</span><strong id="gScoreTxt">4.5 ★</strong>
       </div>
       <input type="range" id="gScore" min="1" max="5" step="0.1" value="4.5" oninput="document.getElementById('gScoreTxt').textContent=Number(this.value).toFixed(1)+' ★'" />
-      <input type="text" id="gAuthor" placeholder="署名（选填）" />
-      <textarea id="gComment" rows="2" placeholder="写一句看片感受..."></textarea>
+
+      <div>
+        <div style="font-size:11.5px; color:var(--sub); margin-bottom:6px;">一键直觉胶囊（不想打字直接点选即可）：</div>
+        <div class="mood-chips" id="moodChips">
+          <button type="button" class="mood-chip" onclick="toggleMood(this)">✨ 光影绝了</button>
+          <button type="button" class="mood-chip" onclick="toggleMood(this)">📐 构图克制</button>
+          <button type="button" class="mood-chip" onclick="toggleMood(this)">🎬 故事感强</button>
+          <button type="button" class="mood-chip" onclick="toggleMood(this)">🎨 色彩舒服</button>
+        </div>
+      </div>
+
+      <input type="text" id="gAuthor" placeholder="署名（选填，留空显示匿名同好）" />
+      <textarea id="gComment" rows="2" placeholder="补充一句感受（选填）..."></textarea>
       <button class="dock-btn primary" style="width:100%;" onclick="submitGuestReply()">📨 寄出暗房回信</button>
       <button class="btn-sm" onclick="location.href=location.origin+location.pathname">返回我的看片台</button>
     </div>
   </div>
 </div>
 
-<!-- ================= 浮层 6：生成的胶片回信长图 ================= -->
+<!-- ================= 浮层 7：生成的胶片回信长图 ================= -->
 <div class="backdrop hidden" id="cardSheet" onclick="if(event.target===this)closeSheet('cardSheet')">
   <div class="sheet">
     <div class="sheet-top">
@@ -612,17 +693,17 @@
   </div>
 </div>
 
-<!-- ================= 浮层 7：设置与寄存柜 ================= -->
+<!-- ================= 浮层 8：设置、快捷键指南与寄存柜 ================= -->
 <div class="backdrop hidden" id="vaultSheet" onclick="if(event.target===this)closeSheet('vaultSheet')">
   <div class="sheet">
     <div class="sheet-top">
-      <span class="sheet-title">VAULT & GUIDE // 暗房保险箱</span>
+      <span class="sheet-title">VAULT & SHORTCUTS // 暗房保险箱</span>
       <button class="close-x" onclick="closeSheet('vaultSheet')">✕</button>
     </div>
-    <div style="font-size:12.5px; color:var(--sub); line-height:1.65; margin-bottom:12px;">
-      • 双击看片台照片可开启 1.75x 暗房放大镜检视细节；<br>
-      • 底部「+ 挑片」支持一次批量入选 1～6 张成片；<br>
-      • 与 Folio Studio 共用云端数据表，本地缓存独立隔离。
+    <div style="font-size:12px; color:var(--sub); line-height:1.7; margin-bottom:12px;">
+      • <strong>切帧与放大</strong>：手机大图左右滑切帧；桌面键盘 <code style="color:var(--amber);">← / →</code> 切帧、<code style="color:var(--amber);">Space</code> 触发 1.75x 放大镜；<br>
+      • <strong>PWA 全屏</strong>：手机浏览器菜单选「添加到主屏幕」，即可无地址栏全屏启动；<br>
+      • <strong>双图 A/B 对比</strong>：点顶栏 <code style="color:var(--amber);">⚖️ A/B</code> 可并排对比两张照片并淘汰废片。
     </div>
     <div style="border:1px solid var(--line); border-radius:8px; padding:10px; margin-bottom:10px;">
       <div style="font-family:var(--mono); font-size:11px; color:var(--amber); margin-bottom:6px;">DARKROOM LOCKER // 跨设备密钥同步</div>
@@ -645,11 +726,11 @@
 
 <script>
   /* ================= 1. 复用现有 Supabase 配置（零 SQL 改动） ================= */
-  const SUPABASE_URL = 'https://zmgfhfeqtapnahevryec.supabase.co';
-  const SUPABASE_ANON_KEY = 'sb_publishable_MYx-a3KaN3XUdrhlEkB6Sw_ehIPlGkq';
+  <script src="https://cdn.jsdelivr.net/npm/exifr/dist/lite.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   const sb = SUPABASE_URL.startsWith('http') ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-  /* ================= 2. 独立缓存隔离（不覆盖 Folio Studio） ================= */
+  /* ================= 2. 独立缓存隔离 ================= */
   const LITE_STORAGE_KEY = 'folio_lite_pure_state';
   const STUDIO_STORAGE_KEY = 'folio_v3_state';
 
@@ -659,6 +740,9 @@
   let guestRollId = null;
   let batchQueue = [];
   let batchIdx = 0;
+  let abLeftId = null;
+  let abRightId = null;
+  let touchStartX = 0;
 
   const defaultSample = {
     photos: [{
@@ -672,8 +756,8 @@
       lens: '35mm f/1.8',
       selfScore: 4.4,
       peerScores: [4.7],
-      comments: [{ author: '阿林', score: 4.7, text: '冷暖反差非常克制，很有暗房印样感。' }],
-      image: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><rect width="900" height="600" fill="#181715"/><circle cx="570" cy="250" r="160" fill="#D49B4B" opacity="0.34"/><text x="450" y="310" fill="#F2EFE9" font-family="monospace" font-size="20" text-anchor="middle">FOLIO LITE · CONTACT SHEET</text></svg>`)
+      comments: [{ author: '阿林', score: 4.7, text: '✨ 光影绝了 · 冷暖反差非常克制。' }],
+      image: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><rect width="900" height="600" fill="#181715"/><circle cx="570" cy="250" r="160" fill="#D49B4B" opacity="0.34"/><text x="450" y="310" fill="#F2EFE9" font-family="monospace" font-size="20" text-anchor="middle">FOLIO LITE v1.1 · CONTACT SHEET</text></svg>`)
     }],
     rolls: [],
     unreadReplies: [],
@@ -689,7 +773,6 @@
       if (liteRaw && Array.isArray(liteRaw.photos) && liteRaw.photos.length) {
         return { photos: liteRaw.photos, rolls: liteRaw.rolls || [], unreadReplies: liteRaw.unreadReplies || [], lockerCode: liteRaw.lockerCode || '' };
       }
-      // 首次打开时兼容迁移 Studio 照片但不反向覆盖
       const studioRaw = JSON.parse(localStorage.getItem(STUDIO_STORAGE_KEY));
       if (studioRaw && Array.isArray(studioRaw.photos) && studioRaw.photos.length) {
         const cloned = { photos: studioRaw.photos, rolls: studioRaw.rolls || [], unreadReplies: [], lockerCode: studioRaw.lockerCode || '' };
@@ -700,9 +783,7 @@
     return JSON.parse(JSON.stringify(defaultSample));
   }
 
-  function persist() {
-    localStorage.setItem(LITE_STORAGE_KEY, JSON.stringify(state));
-  }
+  function persist() { localStorage.setItem(LITE_STORAGE_KEY, JSON.stringify(state)); }
 
   function getList() {
     const real = state.photos.filter(p => !p.isSample);
@@ -718,6 +799,7 @@
   function toggleTheme() {
     const light = document.body.classList.toggle('gallery-light');
     document.getElementById('themeBtn').textContent = light ? '🌙' : '☀️';
+    drawHistogram();
   }
 
   function toggleBlind() {
@@ -740,7 +822,28 @@
     renderAll();
   }
 
-  /* ================= 3. 渲染看片台 + 接触印样过片条 ================= */
+  function stepFrame(dir) {
+    const list = getList();
+    if (list.length <= 1) return;
+    const idx = list.findIndex(p => p.id === selectedId);
+    const nextIdx = (idx + dir + list.length) % list.length;
+    selectedId = list[nextIdx].id;
+    renderAll();
+  }
+
+  /* ================= 3. 键盘方向键切帧 + Space 放大镜 ================= */
+  document.addEventListener('keydown', e => {
+    const anyModalOpen = Array.from(document.querySelectorAll('.backdrop')).some(el => !el.classList.contains('hidden'));
+    if (anyModalOpen || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); stepFrame(-1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); stepFrame(1); }
+    if (e.key === ' ') {
+      e.preventDefault();
+      document.getElementById('loupeBox')?.classList.toggle('zoomed');
+    }
+  });
+
+  /* ================= 4. 渲染看片台 + 实时灰度直方图 + 接触印样条 ================= */
   function renderAll() {
     const list = getList();
     if (!list.find(p => p.id === selectedId)) selectedId = list[0]?.id || null;
@@ -765,10 +868,13 @@
       : (a === null ? `SELF ${s.toFixed(1)}★` : `SELF ${s.toFixed(1)} · PEER ${a.toFixed(1)}`);
 
     stage.innerHTML = `
-      <div class="frame-viewport" id="loupeBox" ondblclick="this.classList.toggle('zoomed')">
+      <div class="frame-viewport" id="loupeBox"
+           ondblclick="this.classList.toggle('zoomed')"
+           ontouchstart="touchStartX = event.changedTouches[0].clientX"
+           ontouchend="handleSwipe(event)">
         <span class="frame-index-tag">#${String(idx + 1).padStart(2, '0')} / ${String(list.length).padStart(2, '0')}</span>
-        <img src="${p.image}" alt="" oncontextmenu="return false;" />
-        <span class="loupe-hint">双击放大检视</span>
+        <img id="activeHeroImg" src="${p.image}" alt="" oncontextmenu="return false;" onload="drawHistogram()" />
+        <span class="loupe-hint">双击/空格放大 · 左右滑切帧</span>
       </div>
 
       <div class="placard-row">
@@ -781,12 +887,12 @@
         </div>
         <div class="placard-right">
           <div class="exif-stamp">${esc(p.camera || 'CAMERA')}<br>${esc(p.lens || '35mm')}${p.city ? ' · ' + esc(p.city) : ''}</div>
-          <span class="score-pill-inline" onclick="openSheet('compassSheet')" style="cursor:pointer;">${scoreTag}</span>
+          <canvas id="histCanvas" class="hist-canvas" width="84" height="18" title="明暗灰度直方图"></canvas>
+          <span class="score-pill-inline" onclick="openSheet('compassSheet')">${scoreTag}</span>
         </div>
       </div>
     `;
 
-    // 渲染接触印样胶片过片条
     document.getElementById('stripScroll').innerHTML = list.map((item, i) => `
       <div class="strip-frame ${item.id === selectedId ? 'selected' : ''}" onclick="selectFrame('${item.id}')">
         <img src="${item.image}" alt="" />
@@ -795,8 +901,101 @@
     `).join('');
   }
 
-  /* ================= 4. 浮层渲染（视差罗盘 / 编辑 / 冲印显影） ================= */
+  function handleSwipe(e) {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 42) stepFrame(dx < 0 ? 1 : -1);
+  }
+
+  function drawHistogram() {
+    const img = document.getElementById('activeHeroImg');
+    const canvas = document.getElementById('histCanvas');
+    if (!img || !canvas || !img.complete) return;
+    try {
+      const tmp = document.createElement('canvas');
+      tmp.width = 64; tmp.height = 64;
+      const tctx = tmp.getContext('2d');
+      tctx.drawImage(img, 0, 0, 64, 64);
+      const data = tctx.getImageData(0, 0, 64, 64).data;
+      const bins = new Array(28).fill(0);
+      for (let i = 0; i < data.length; i += 4) {
+        const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+        const b = Math.min(27, Math.floor((lum / 256) * 28));
+        bins[b]++;
+      }
+      const maxVal = Math.max(...bins, 1);
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, 84, 18);
+      ctx.fillStyle = document.body.classList.contains('gallery-light') ? 'rgba(24,24,23,0.45)' : 'rgba(212,155,75,0.65)';
+      bins.forEach((v, i) => {
+        const h = Math.max(1, Math.round((v / maxVal) * 15));
+        ctx.fillRect(i * 3, 18 - h, 2, h);
+      });
+    } catch (e) {}
+  }
+
+  /* ================= 5. 双图 A/B 并排挑片对比 ================= */
+  function renderAbSheet() {
+    const list = getList();
+    const body = document.getElementById('abBody');
+    if (list.length < 2) {
+      body.innerHTML = `<div style="text-align:center; padding:24px 8px; color:var(--sub); font-size:13px;">当前影集至少需要 2 张照片才能进行双图 A/B 对比。</div>`;
+      return;
+    }
+    if (!list.find(p => p.id === abLeftId)) abLeftId = list[0].id;
+    if (!list.find(p => p.id === abRightId) || abRightId === abLeftId) {
+      abRightId = (list.find(p => p.id !== abLeftId) || list[1]).id;
+    }
+
+    const pA = list.find(p => p.id === abLeftId);
+    const pB = list.find(p => p.id === abRightId);
+    const optsA = list.map(p => `<option value="${p.id}" ${p.id === abLeftId ? 'selected' : ''}>${esc(p.title)}</option>`).join('');
+    const optsB = list.map(p => `<option value="${p.id}" ${p.id === abRightId ? 'selected' : ''}>${esc(p.title)}</option>`).join('');
+
+    body.innerHTML = `
+      <div class="ab-grid">
+        <div class="ab-card">
+          <select onchange="abLeftId=this.value; renderAbSheet();">${optsA}</select>
+          <img src="${pA.image}" />
+          <div style="font-family:var(--mono); font-size:11px; color:var(--amber);">SELF ${Number(pA.selfScore).toFixed(1)}★</div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-sm amber" style="flex:1;" onclick="keepWinner('${pA.id}', '${pB.id}')">留这张</button>
+            <button class="btn-sm danger" onclick="discardOne('${pA.id}')">淘汰</button>
+          </div>
+        </div>
+        <div class="ab-card">
+          <select onchange="abRightId=this.value; renderAbSheet();">${optsB}</select>
+          <img src="${pB.image}" />
+          <div style="font-family:var(--mono); font-size:11px; color:var(--amber);">SELF ${Number(pB.selfScore).toFixed(1)}★</div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-sm amber" style="flex:1;" onclick="keepWinner('${pB.id}', '${pA.id}')">留这张</button>
+            <button class="btn-sm danger" onclick="discardOne('${pB.id}')">淘汰</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function keepWinner(winId, loseId) {
+    state.photos = state.photos.filter(p => p.id !== loseId);
+    selectedId = winId;
+    persist();
+    closeSheet('abSheet');
+    renderAll();
+    toast('✨ 已保留胜出帧并淘汰对比图');
+  }
+
+  function discardOne(id) {
+    state.photos = state.photos.filter(p => p.id !== id);
+    if (selectedId === id) selectedId = state.photos[0]?.id || null;
+    persist();
+    renderAll();
+    renderAbSheet();
+    toast('已淘汰该帧');
+  }
+
+  /* ================= 6. 浮层控制与视差罗盘 ================= */
   function openSheet(id) {
+    if (id === 'abSheet') renderAbSheet();
     if (id === 'compassSheet') renderCompassSheet();
     if (id === 'editSheet') renderEditSheet();
     if (id === 'dispatchSheet') renderDispatchSheet();
@@ -899,7 +1098,7 @@
     toast('已从看片台移除');
   }
 
-  /* ================= 5. 批量挑片 ================= */
+  /* ================= 7. 批量挑片 ================= */
   function openBatchModal() {
     batchQueue = [];
     batchIdx = 0;
@@ -1000,7 +1199,7 @@
     toast(`✨ 已收入 ${batchQueue.length} 张成片`);
   }
 
-  /* ================= 6. 短链接冲印、回信显影与访客盲评 ================= */
+  /* ================= 8. 短链接冲印、回信显影与零压力访客盲评 ================= */
   function renderDispatchSheet() {
     const list = getList();
     const rollsHtml = state.rolls.map(r => `
@@ -1102,21 +1301,35 @@
     state.photos = data.payload;
     selectedId = state.photos[0]?.id || null;
     document.getElementById('ownerControls').classList.add('hidden');
+    document.getElementById('abCompareBtn').classList.add('hidden');
     document.getElementById('guestControls').classList.remove('hidden');
     renderAll();
+  }
+
+  function openGuestRate() {
+    document.querySelectorAll('#moodChips .mood-chip').forEach(el => el.classList.remove('selected'));
+    document.getElementById('gComment').value = '';
+    openSheet('guestSheet');
+  }
+
+  function toggleMood(btn) {
+    btn.classList.toggle('selected');
   }
 
   async function submitGuestReply() {
     if (!sb || !guestRollId || !selectedId) return;
     const score = Number(document.getElementById('gScore').value);
     const author = document.getElementById('gAuthor').value.trim() || '匿名同好';
-    const comment = document.getElementById('gComment').value.trim();
+    const pickedMoods = Array.from(document.querySelectorAll('#moodChips .mood-chip.selected')).map(el => el.textContent.trim());
+    const rawTxt = document.getElementById('gComment').value.trim();
+    const comment = [pickedMoods.join(' / '), rawTxt].filter(Boolean).join(' · ');
+
     const { error } = await sb.from('folio_replies').insert([{ roll_id: guestRollId, photo_id: selectedId, score, author, comment }]);
     if (error) toast(error.message);
     else { closeSheet('guestSheet'); toast('📨 暗房回信已寄出'); }
   }
 
-  /* ================= 7. Canvas 导出胶片黑框回信纪念卡 ================= */
+  /* ================= 9. Canvas 导出胶片黑框回信纪念卡 ================= */
   function generateDispatchCard() {
     const p = state.photos.find(item => item.id === selectedId);
     if (!p) return;
@@ -1137,7 +1350,7 @@
       y += 42; ctx.fillStyle = '#D49B4B'; ctx.font = 'bold 18px monospace';
       ctx.fillText(`SELF ${Number(p.selfScore).toFixed(1)}★   |   PEER ${avg === null ? '--' : avg.toFixed(1) + '★'}   |   DELTA ${avg === null ? '--' : Math.abs(Number(p.selfScore) - avg).toFixed(1)}`, 44, y);
       y += 30; ctx.fillStyle = '#66625B'; ctx.font = '14px monospace';
-      ctx.fillText(`FOLIO LITE · ${p.camera || ''} · ${p.lens || ''}`, 44, y);
+      ctx.fillText(`FOLIO LITE v1.1 · ${p.camera || ''} · ${p.lens || ''}`, 44, y);
 
       const url = c.toDataURL('image/png');
       document.getElementById('cardPreviewImg').src = url;
@@ -1147,7 +1360,7 @@
     img.src = p.image;
   }
 
-  /* ================= 8. 寄存柜同步 & JSON 备份 ================= */
+  /* ================= 10. 寄存柜同步 & JSON 备份 ================= */
   async function pushLocker() {
     if (!sb) { toast('Supabase 未配置'); return; }
     let code = document.getElementById('lockerCodeInput').value.trim().toUpperCase() || state.lockerCode || ('LOCK-' + Math.random().toString(36).slice(2, 6).toUpperCase());
@@ -1176,7 +1389,7 @@
   function exportJson() {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(state)], { type: 'application/json' }));
-    a.download = 'folio-lite-backup.json';
+    a.download = 'folio-lite-v1.1-backup.json';
     a.click();
   }
 
