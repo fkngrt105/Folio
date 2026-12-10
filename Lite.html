@@ -9,7 +9,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#141312" />
   <title>暗房回信 · Folio Lite v1.1</title>
-  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%E6%9A%97%E6%88%BF%E5%9B%9E%E4%BF%A1%20%C2%B7%20Folio%20Lite%22%2C%22short_name%22%3A%22Folio%20Lite%22%2C%22start_url%22%3A%22.%2Ffolio_lite.html%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait%22%2C%22background_color%22%3A%22%23141312%22%2C%22theme_color%22%3A%22%23141312%22%7D" />
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%E6%9A%97%E6%88%BF%E5%9B%9E%E4%BF%A1%20%C2%B7%20Folio%20Lite%22%2C%22short_name%22%3A%22Folio%20Lite%22%2C%22start_url%22%3A%22.%2FLite.html%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait%22%2C%22background_color%22%3A%22%23141312%22%2C%22theme_color%22%3A%22%23141312%22%7D" />
   <script src="https://cdn.jsdelivr.net/npm/exifr/dist/lite.umd.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -56,7 +56,6 @@
     }
     .hidden { display: none !important; }
 
-    /* ================= 暗房看片台总容器 ================= */
     .loupe-shell {
       min-height: 100dvh;
       max-width: 740px;
@@ -68,7 +67,6 @@
       gap: 10px;
     }
 
-    /* 顶部看片台标尺栏 */
     .loupe-header {
       display: flex;
       align-items: center;
@@ -88,12 +86,7 @@
       gap: 6px;
       white-space: nowrap;
     }
-    .rec-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--amber);
-    }
+    .rec-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); }
     .header-tools {
       display: flex;
       align-items: center;
@@ -117,13 +110,8 @@
       gap: 4px;
       white-space: nowrap;
     }
-    .chip-btn.active {
-      border-color: var(--amber);
-      color: var(--amber);
-      background: var(--amber-soft);
-    }
+    .chip-btn.active { border-color: var(--amber); color: var(--amber); background: var(--amber-soft); }
 
-    /* ================= 主看片画布（无裁切原比例 + 双击放大镜 + 左右滑切帧） ================= */
     .lightbox-stage {
       flex: 1;
       display: flex;
@@ -145,9 +133,7 @@
       cursor: zoom-in;
       touch-action: pan-y;
     }
-    body.gallery-light .frame-viewport {
-      background: #EAEAE6;
-    }
+    body.gallery-light .frame-viewport { background: #EAEAE6; }
     .frame-viewport img {
       max-width: 100%;
       max-height: 100%;
@@ -182,7 +168,6 @@
       pointer-events: none;
     }
 
-    /* 左对齐画廊铭牌 + 极细灰度直方图 */
     .placard-row {
       display: flex;
       align-items: flex-start;
@@ -190,10 +175,7 @@
       gap: 12px;
       padding: 11px 2px 2px;
     }
-    .placard-left {
-      min-width: 0;
-      flex: 1;
-    }
+    .placard-left { min-width: 0; flex: 1; }
     .placard-title {
       margin: 0 0 3px;
       font-size: 16px;
@@ -210,6 +192,7 @@
       line-height: 1.45;
       display: -webkit-box;
       -webkit-line-clamp: 2;
+      line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
@@ -220,12 +203,7 @@
       flex-direction: column;
       align-items: flex-end;
     }
-    .exif-stamp {
-      font-family: var(--mono);
-      font-size: 10.5px;
-      color: var(--sub);
-      line-height: 1.4;
-    }
+    .exif-stamp { font-family: var(--mono); font-size: 10.5px; color: var(--sub); line-height: 1.4; }
     .hist-canvas {
       width: 84px;
       height: 18px;
@@ -248,7 +226,6 @@
       cursor: pointer;
     }
 
-    /* ================= 胶片接触印样过片条（Contact Filmstrip） ================= */
     .filmstrip-dock {
       background: var(--panel);
       border: 1px solid var(--line);
@@ -262,12 +239,7 @@
       opacity: 0.85;
     }
     .sprocket-holes.bottom { margin-bottom: 0; margin-top: 5px; }
-    .strip-scroll {
-      display: flex;
-      gap: 7px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
+    .strip-scroll { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; }
     .strip-scroll::-webkit-scrollbar { display: none; }
     .strip-frame {
       width: 56px;
@@ -293,7 +265,6 @@
       text-shadow: 0 1px 2px #000;
     }
 
-    /* ================= 底部三枚暗房物理操控键 ================= */
     .dock-controls {
       display: grid;
       grid-template-columns: 1fr 1.15fr 1.15fr;
@@ -314,12 +285,7 @@
       cursor: pointer;
       position: relative;
     }
-    .dock-btn.primary {
-      background: var(--amber);
-      color: #141312;
-      border-color: var(--amber);
-      font-weight: 700;
-    }
+    .dock-btn.primary { background: var(--amber); color: #141312; border-color: var(--amber); font-weight: 700; }
     .dock-btn:active { transform: scale(0.97); }
     .unread-badge {
       position: absolute;
@@ -339,7 +305,6 @@
       justify-content: center;
     }
 
-    /* ================= 底部抽屉浮层 ================= */
     .backdrop {
       position: fixed;
       inset: 0;
@@ -350,9 +315,7 @@
       justify-content: center;
       z-index: 80;
     }
-    @media (min-width: 640px) {
-      .backdrop { align-items: center; padding: 16px; }
-    }
+    @media (min-width: 640px) { .backdrop { align-items: center; padding: 16px; } }
     .sheet {
       width: 100%;
       max-width: 540px;
@@ -364,77 +327,19 @@
       border-radius: 18px 18px 0 0;
       padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
     }
-    @media (min-width: 640px) {
-      .sheet { border-radius: 16px; }
-    }
-    .sheet-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-    .sheet-title {
-      font-family: var(--mono);
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-    }
-    .close-x {
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
-      border: 1px solid var(--line);
-      background: var(--panel-elev);
-      color: var(--ink);
-      cursor: pointer;
-    }
+    @media (min-width: 640px) { .sheet { border-radius: 16px; } }
+    .sheet-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .sheet-title { font-family: var(--mono); font-size: 13px; font-weight: 700; letter-spacing: 0.4px; }
+    .close-x { width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel-elev); color: var(--ink); cursor: pointer; }
 
-    /* 双图 A/B 对比视图 */
-    .ab-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .ab-card {
-      background: var(--bg);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-    .ab-card img {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      object-fit: cover;
-      border-radius: 6px;
-    }
+    .ab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .ab-card { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 7px; }
+    .ab-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; }
 
-    /* 访客一键直觉情绪胶囊 */
-    .mood-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .mood-chip {
-      height: 30px;
-      padding: 0 11px;
-      border-radius: 99px;
-      border: 1px solid var(--line);
-      background: var(--bg);
-      color: var(--sub);
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .mood-chip.selected {
-      border-color: var(--amber);
-      color: var(--amber);
-      background: var(--amber-soft);
-      font-weight: 600;
-    }
+    .mood-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .mood-chip { height: 30px; padding: 0 11px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg); color: var(--sub); font-size: 12px; cursor: pointer; }
+    .mood-chip.selected { border-color: var(--amber); color: var(--amber); background: var(--amber-soft); font-weight: 600; }
 
-    /* 视差罗盘 */
     .compass-grid {
       position: relative;
       width: 100%;
@@ -462,7 +367,6 @@
     .c-dot.selected { border: 2px solid var(--amber); transform: translate(-50%, -50%) scale(1.12); z-index: 10; }
     .c-dot img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; display: block; }
 
-    /* 表单控件 */
     input[type="text"], textarea, select {
       width: 100%;
       padding: 9px 11px;
@@ -514,7 +418,6 @@
 <body>
 
 <div class="loupe-shell">
-  <!-- 顶部看片台标尺栏 -->
   <header class="loupe-header">
     <div class="brand-mono">
       <span class="rec-dot"></span>
@@ -529,17 +432,14 @@
     </div>
   </header>
 
-  <!-- 中央看片画布 + 左对齐画廊铭牌 + 灰度直方图 -->
   <main class="lightbox-stage" id="mainStage"></main>
 
-  <!-- 胶片接触印样过片条 -->
   <section class="filmstrip-dock" id="filmstripDock">
     <div class="sprocket-holes"></div>
     <div class="strip-scroll" id="stripScroll"></div>
     <div class="sprocket-holes bottom"></div>
   </section>
 
-  <!-- 底部三枚暗房物理操控键 -->
   <footer class="dock-controls" id="ownerControls">
     <button class="dock-btn primary" onclick="openBatchModal()">+ 挑片</button>
     <button class="dock-btn" onclick="openSheet('compassSheet')">🧭 视差罗盘</button>
@@ -549,13 +449,11 @@
     </button>
   </footer>
 
-  <!-- 受邀访客盲评底部键 -->
   <footer class="hidden" id="guestControls">
     <button class="dock-btn primary" style="width:100%;" onclick="openGuestRate()">🕯️ 凭第一直觉打分并寄出回信</button>
   </footer>
 </div>
 
-<!-- ================= 浮层 1：双图 A/B 并排挑片对比 ================= -->
 <div class="backdrop hidden" id="abSheet" onclick="if(event.target===this)closeSheet('abSheet')">
   <div class="sheet">
     <div class="sheet-top">
@@ -566,14 +464,12 @@
   </div>
 </div>
 
-<!-- ================= 浮层 2：审美视差罗盘 + 导出回信卡 ================= -->
 <div class="backdrop hidden" id="compassSheet" onclick="if(event.target===this)closeSheet('compassSheet')">
   <div class="sheet">
     <div class="sheet-top">
       <span class="sheet-title">PARALLAX COMPASS // 审美视差</span>
       <button class="close-x" onclick="closeSheet('compassSheet')">✕</button>
     </div>
-
     <div class="compass-grid">
       <div class="axis-h"></div>
       <div class="axis-v"></div>
@@ -583,12 +479,10 @@
       <span class="q-note" style="bottom:8px; right:10px;">自我偏爱</span>
       <div id="compassNodes"></div>
     </div>
-
     <div id="parallaxDetailBox" style="background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:12px;"></div>
   </div>
 </div>
 
-<!-- ================= 浮层 3：单帧手记与参数编辑 ================= -->
 <div class="backdrop hidden" id="editSheet" onclick="if(event.target===this)closeSheet('editSheet')">
   <div class="sheet">
     <div class="sheet-top">
@@ -599,7 +493,6 @@
   </div>
 </div>
 
-<!-- ================= 浮层 4：寄出底片短链接 & 显影回信 ================= -->
 <div class="backdrop hidden" id="dispatchSheet" onclick="if(event.target===this)closeSheet('dispatchSheet')">
   <div class="sheet">
     <div class="sheet-top">
@@ -610,7 +503,6 @@
   </div>
 </div>
 
-<!-- ================= 浮层 5：批量挑片（1～6张） ================= -->
 <div class="backdrop hidden" id="batchSheet" onclick="if(event.target===this)closeSheet('batchSheet')">
   <div class="sheet">
     <div class="sheet-top">
@@ -648,7 +540,6 @@
   </div>
 </div>
 
-<!-- ================= 浮层 6：零压力访客盲评打分（含一键直觉情绪胶囊） ================= -->
 <div class="backdrop hidden" id="guestSheet" onclick="if(event.target===this)closeSheet('guestSheet')">
   <div class="sheet">
     <div class="sheet-top">
@@ -679,7 +570,6 @@
   </div>
 </div>
 
-<!-- ================= 浮层 7：生成的胶片回信长图 ================= -->
 <div class="backdrop hidden" id="cardSheet" onclick="if(event.target===this)closeSheet('cardSheet')">
   <div class="sheet">
     <div class="sheet-top">
@@ -693,7 +583,6 @@
   </div>
 </div>
 
-<!-- ================= 浮层 8：设置、快捷键指南与寄存柜 ================= -->
 <div class="backdrop hidden" id="vaultSheet" onclick="if(event.target===this)closeSheet('vaultSheet')">
   <div class="sheet">
     <div class="sheet-top">
@@ -725,12 +614,10 @@
 <div class="toast hidden" id="toast"></div>
 
 <script>
-  /* ================= 1. 复用现有 Supabase 配置（零 SQL 改动） ================= */
-  <script src="https://cdn.jsdelivr.net/npm/exifr/dist/lite.umd.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  const SUPABASE_URL = 'https://zmgfhfeqtapnahevryec.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_MYx-a3KaN3XUdrhlEkB6Sw_ehIPlGkq';
   const sb = SUPABASE_URL.startsWith('http') ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-  /* ================= 2. 独立缓存隔离 ================= */
   const LITE_STORAGE_KEY = 'folio_lite_pure_state';
   const STUDIO_STORAGE_KEY = 'folio_v3_state';
 
@@ -743,6 +630,8 @@
   let abLeftId = null;
   let abRightId = null;
   let touchStartX = 0;
+
+  const demoSvgStr = '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><rect width="900" height="600" fill="#181715"/><circle cx="570" cy="250" r="160" fill="#D49B4B" opacity="0.34"/><text x="450" y="310" fill="#F2EFE9" font-family="monospace" font-size="20" text-anchor="middle">FOLIO LITE v1.1 · CONTACT SHEET</text></svg>';
 
   const defaultSample = {
     photos: [{
@@ -757,7 +646,7 @@
       selfScore: 4.4,
       peerScores: [4.7],
       comments: [{ author: '阿林', score: 4.7, text: '✨ 光影绝了 · 冷暖反差非常克制。' }],
-      image: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><rect width="900" height="600" fill="#181715"/><circle cx="570" cy="250" r="160" fill="#D49B4B" opacity="0.34"/><text x="450" y="310" fill="#F2EFE9" font-family="monospace" font-size="20" text-anchor="middle">FOLIO LITE v1.1 · CONTACT SHEET</text></svg>`)
+      image: 'data:image/svg+xml;utf8,' + encodeURIComponent(demoSvgStr)
     }],
     rolls: [],
     unreadReplies: [],
@@ -831,7 +720,6 @@
     renderAll();
   }
 
-  /* ================= 3. 键盘方向键切帧 + Space 放大镜 ================= */
   document.addEventListener('keydown', e => {
     const anyModalOpen = Array.from(document.querySelectorAll('.backdrop')).some(el => !el.classList.contains('hidden'));
     if (anyModalOpen || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
@@ -843,7 +731,6 @@
     }
   });
 
-  /* ================= 4. 渲染看片台 + 实时灰度直方图 + 接触印样条 ================= */
   function renderAll() {
     const list = getList();
     if (!list.find(p => p.id === selectedId)) selectedId = list[0]?.id || null;
@@ -933,7 +820,6 @@
     } catch (e) {}
   }
 
-  /* ================= 5. 双图 A/B 并排挑片对比 ================= */
   function renderAbSheet() {
     const list = getList();
     const body = document.getElementById('abBody');
@@ -993,7 +879,6 @@
     toast('已淘汰该帧');
   }
 
-  /* ================= 6. 浮层控制与视差罗盘 ================= */
   function openSheet(id) {
     if (id === 'abSheet') renderAbSheet();
     if (id === 'compassSheet') renderCompassSheet();
@@ -1098,7 +983,6 @@
     toast('已从看片台移除');
   }
 
-  /* ================= 7. 批量挑片 ================= */
   function openBatchModal() {
     batchQueue = [];
     batchIdx = 0;
@@ -1199,7 +1083,6 @@
     toast(`✨ 已收入 ${batchQueue.length} 张成片`);
   }
 
-  /* ================= 8. 短链接冲印、回信显影与零压力访客盲评 ================= */
   function renderDispatchSheet() {
     const list = getList();
     const rollsHtml = state.rolls.map(r => `
@@ -1312,9 +1195,7 @@
     openSheet('guestSheet');
   }
 
-  function toggleMood(btn) {
-    btn.classList.toggle('selected');
-  }
+  function toggleMood(btn) { btn.classList.toggle('selected'); }
 
   async function submitGuestReply() {
     if (!sb || !guestRollId || !selectedId) return;
@@ -1329,7 +1210,6 @@
     else { closeSheet('guestSheet'); toast('📨 暗房回信已寄出'); }
   }
 
-  /* ================= 9. Canvas 导出胶片黑框回信纪念卡 ================= */
   function generateDispatchCard() {
     const p = state.photos.find(item => item.id === selectedId);
     if (!p) return;
@@ -1360,7 +1240,6 @@
     img.src = p.image;
   }
 
-  /* ================= 10. 寄存柜同步 & JSON 备份 ================= */
   async function pushLocker() {
     if (!sb) { toast('Supabase 未配置'); return; }
     let code = document.getElementById('lockerCodeInput').value.trim().toUpperCase() || state.lockerCode || ('LOCK-' + Math.random().toString(36).slice(2, 6).toUpperCase());
