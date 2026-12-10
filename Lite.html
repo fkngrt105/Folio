@@ -5,27 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#F4F2ED" />
+  <meta name="theme-color" content="#141312" />
   <title>暗房回信 · Folio Lite</title>
-  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Folio%20Lite%22%2C%22short_name%22%3A%22Folio%20Lite%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F4F2ED%22%2C%22theme_color%22%3A%22%23181715%22%7D" />
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Folio%20Lite%22%2C%22short_name%22%3A%22Folio%20Lite%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23141312%22%2C%22theme_color%22%3A%22%23141312%22%7D" />
   <script src="https://cdn.jsdelivr.net/npm/exifr/dist/lite.umd.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --canvas: #F4F2ED;
-      --surface: #FFFFFF;
-      --surface-soft: #ECE9E2;
-      --ink: #181715;
-      --sub: #6E6A63;
-      --muted: #9E9990;
-      --line: #E2DED5;
-      --gold: #B88635;
-      --blue: #2B5E86;
-      --danger: #C5462C;
-      --serif: "New York", "Georgia", "Noto Serif SC", "Songti SC", serif;
-      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Segoe UI", sans-serif;
-      --shadow-btn: 0 4px 16px rgba(24, 23, 21, 0.06);
-      --shadow-art: 0 18px 42px rgba(24, 23, 21, 0.11);
+      --bg: #141312;
+      --panel: #1C1B19;
+      --panel-elev: #252320;
+      --ink: #F2EFE9;
+      --sub: #9E9990;
+      --muted: #66625B;
+      --line: #2C2A26;
+      --amber: #D49B4B;
+      --amber-soft: rgba(212, 155, 75, 0.14);
+      --blue: #5B9BD5;
+      --danger: #E05A47;
+      --mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+    }
+
+    body.gallery-light {
+      --bg: #F5F5F3;
+      --panel: #FFFFFF;
+      --panel-elev: #ECECE8;
+      --ink: #181817;
+      --sub: #666560;
+      --muted: #9B9992;
+      --line: #E2E1DC;
+      --amber: #B8802E;
+      --amber-soft: rgba(184, 128, 46, 0.12);
+      --blue: #2B6291;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -33,627 +45,614 @@
       margin: 0;
       padding: 0;
       height: 100%;
-      background: var(--canvas);
+      background: var(--bg);
       color: var(--ink);
       font-family: var(--sans);
       -webkit-font-smoothing: antialiased;
       overscroll-behavior-y: none;
+      transition: background 0.25s ease, color 0.25s ease;
     }
     .hidden { display: none !important; }
 
-    /* ================= 全屏极简画布容器 ================= */
-    .stage-shell {
+    /* ================= 暗房看片台总容器 ================= */
+    .loupe-shell {
       min-height: 100dvh;
-      max-width: 560px;
+      max-width: 720px;
       margin: 0 auto;
-      padding: calc(14px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));
+      padding: calc(10px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: 10px;
     }
 
-    /* 顶部四角悬浮图标（复刻截图一） */
-    .top-corners {
+    /* 顶部极简看片台标尺栏 */
+    .loupe-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 44px;
+      height: 38px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 8px;
     }
-    .corner-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      border: none;
-      background: transparent;
-      color: var(--ink);
+    .brand-mono {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .rec-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+    .header-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip-btn {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--sub);
+      font-family: var(--mono);
+      font-size: 11px;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      position: relative;
-      transition: background 0.15s ease, transform 0.12s ease;
+      gap: 4px;
     }
-    .corner-icon:active { transform: scale(0.94); }
-    .corner-icon.elevated {
-      background: var(--surface);
-      box-shadow: var(--shadow-btn);
-    }
-    .unread-pip {
-      position: absolute;
-      top: 7px;
-      right: 7px;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--gold);
-      box-shadow: 0 0 0 2px var(--surface);
+    .chip-btn.active {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: var(--amber-soft);
     }
 
-    .series-pill-minimal {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--sub);
-      background: transparent;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 5px 13px;
-      cursor: pointer;
-    }
-
-    /* ================= 中央单品画廊焦点 ================= */
-    .center-hero {
+    /* ================= 主看片画布（无裁切原比例 + 双击放大镜） ================= */
+    .lightbox-stage {
       flex: 1;
       display: flex;
       flex-direction: column;
-      align-items: center;
       justify-content: center;
-      text-align: center;
-      padding: 12px 0;
+      min-height: 0;
     }
-
-    .art-frame {
+    .frame-viewport {
       width: 100%;
-      max-height: 44dvh;
+      height: 46dvh;
+      background: #0D0C0B;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 22px;
       position: relative;
+      cursor: zoom-in;
     }
-    .art-frame img {
+    body.gallery-light .frame-viewport {
+      background: #EAEAE6;
+    }
+    .frame-viewport img {
       max-width: 100%;
-      max-height: 44dvh;
-      border-radius: 10px;
-      box-shadow: var(--shadow-art);
+      max-height: 100%;
       object-fit: contain;
       display: block;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .frame-viewport.zoomed { cursor: zoom-out; }
+    .frame-viewport.zoomed img { transform: scale(1.75); }
+
+    .frame-index-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: rgba(255,255,255,0.75);
+      background: rgba(15,14,13,0.65);
+      padding: 2px 7px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+    .loupe-hint {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: rgba(255,255,255,0.5);
+      pointer-events: none;
     }
 
-    .art-title {
-      font-family: var(--serif);
-      font-size: 26px;
-      font-weight: 700;
-      letter-spacing: -0.3px;
-      margin: 0 0 6px;
-      color: var(--ink);
-    }
-    .art-meta-line {
-      font-size: 12.5px;
-      color: var(--muted);
-      letter-spacing: 0.3px;
-      margin-bottom: 8px;
-    }
-    .art-note-line {
-      font-size: 13.5px;
-      color: var(--sub);
-      max-width: 88%;
-      line-height: 1.6;
-      margin: 0 auto;
-    }
-
-    /* 极简胶片刻度切图条 */
-    .dots-rail {
+    /* 左对齐画廊铭牌（彻底区别于居中单词卡片） */
+    .placard-row {
       display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      margin-top: 16px;
-    }
-    .rail-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 99px;
-      background: #CFCBC2;
-      border: none;
-      padding: 0;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .rail-dot.active {
-      width: 20px;
-      background: var(--ink);
-    }
-
-    /* ================= 底部两排高定操作区（复刻截图一） ================= */
-    .bottom-dock {
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
-      padding-top: 8px;
-    }
-
-    /* 第一排：4 枚极简线性图标 */
-    .action-icons-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 34px;
-    }
-    .line-ico-btn {
-      width: 38px;
-      height: 38px;
-      border: none;
-      background: transparent;
-      color: var(--ink);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50%;
-      cursor: pointer;
-      opacity: 0.85;
-      transition: opacity 0.15s ease, transform 0.12s ease, background 0.15s ease;
-    }
-    .line-ico-btn:hover { opacity: 1; }
-    .line-ico-btn:active { transform: scale(0.9); }
-    .line-ico-btn.active-state {
-      background: var(--ink);
-      color: #FFF;
-      opacity: 1;
-    }
-
-    /* 第二排：左右方形图标键 + 中央纯白主胶囊 */
-    .primary-dock-row {
-      display: grid;
-      grid-template-columns: 50px 1fr 50px;
+      align-items: flex-start;
+      justify-content: space-between;
       gap: 12px;
-      align-items: center;
+      padding: 12px 2px 4px;
     }
-    .dock-sq-btn {
-      width: 50px;
-      height: 50px;
-      border-radius: 14px;
-      border: none;
-      background: var(--surface);
-      color: var(--ink);
-      box-shadow: var(--shadow-btn);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: transform 0.12s ease;
+    .placard-left {
+      min-width: 0;
+      flex: 1;
     }
-    .dock-sq-btn:active { transform: scale(0.95); }
+    .placard-title {
+      margin: 0 0 3px;
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .placard-note {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--sub);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .placard-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .exif-stamp {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--sub);
+      line-height: 1.45;
+    }
+    .score-pill-inline {
+      display: inline-block;
+      margin-top: 4px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--amber);
+      background: var(--amber-soft);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
 
-    .dock-pill-btn {
-      height: 50px;
-      border-radius: 14px;
-      border: none;
-      background: var(--surface);
+    /* ================= 胶片接触印样过片条（Contact Filmstrip） ================= */
+    .filmstrip-dock {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 8px;
+      position: relative;
+    }
+    .sprocket-holes {
+      height: 4px;
+      background-image: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 14px);
+      margin-bottom: 5px;
+      opacity: 0.8;
+    }
+    .sprocket-holes.bottom {
+      margin-bottom: 0;
+      margin-top: 5px;
+    }
+    .strip-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .strip-scroll::-webkit-scrollbar { display: none; }
+    .strip-frame {
+      width: 56px;
+      height: 42px;
+      flex-shrink: 0;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1.5px solid transparent;
+      opacity: 0.45;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.15s ease;
+    }
+    .strip-frame.selected {
+      opacity: 1;
+      border-color: var(--amber);
+    }
+    .strip-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .strip-num {
+      position: absolute;
+      bottom: 1px;
+      right: 3px;
+      font-family: var(--mono);
+      font-size: 8.5px;
+      color: #FFF;
+      text-shadow: 0 1px 2px #000;
+    }
+
+    /* ================= 底部三枚暗房物理操控键 ================= */
+    .dock-controls {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1.15fr;
+      gap: 8px;
+    }
+    .dock-btn {
+      height: 42px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--panel);
       color: var(--ink);
-      box-shadow: var(--shadow-btn);
-      font-size: 14.5px;
+      font-size: 12.5px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 5px;
       cursor: pointer;
-      transition: transform 0.12s ease;
+      position: relative;
     }
-    .dock-pill-btn:active { transform: scale(0.97); }
+    .dock-btn.primary {
+      background: var(--amber);
+      color: #141312;
+      border-color: var(--amber);
+      font-weight: 700;
+    }
+    .dock-btn:active { transform: scale(0.97); }
+    .unread-badge {
+      position: absolute;
+      top: -5px;
+      right: -4px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 99px;
+      background: var(--danger);
+      color: #FFF;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-    /* ================= 全屏/半屏极简浮层（复刻截图二数据报告美学） ================= */
-    .sheet-backdrop {
+    /* ================= 底部抽屉浮层 ================= */
+    .backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(24, 23, 21, 0.36);
+      background: rgba(0, 0, 0, 0.62);
       backdrop-filter: blur(4px);
       display: flex;
       align-items: flex-end;
       justify-content: center;
       z-index: 80;
     }
-    @media (min-width: 600px) {
-      .sheet-backdrop { align-items: center; padding: 20px; }
+    @media (min-width: 640px) {
+      .backdrop { align-items: center; padding: 16px; }
     }
-    .sheet-card {
+    .sheet {
       width: 100%;
-      max-width: 500px;
-      max-height: 90dvh;
+      max-width: 520px;
+      max-height: 88dvh;
       overflow-y: auto;
-      background: var(--surface);
-      border-radius: 24px 24px 0 0;
-      padding: 22px 22px calc(24px + env(safe-area-inset-bottom));
-      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.12);
+      background: var(--panel);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 18px 18px 0 0;
+      padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
     }
-    @media (min-width: 600px) {
-      .sheet-card { border-radius: 24px; }
+    @media (min-width: 640px) {
+      .sheet { border-radius: 16px; }
     }
-    .sheet-head {
+    .sheet-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
-    .sheet-close {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: none;
-      background: var(--canvas);
+    .sheet-title {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .close-x {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--panel-elev);
       color: var(--ink);
-      font-size: 15px;
       cursor: pointer;
     }
 
-    /* 截图二同款：无阴影细线衬线数据网格 */
-    .report-hero-box {
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 20px 16px;
-      text-align: center;
-      margin-bottom: 12px;
-    }
-    .report-kicker {
-      font-size: 11px;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      color: var(--sub);
-      margin-bottom: 6px;
-    }
-    .report-big-serif {
-      font-family: var(--serif);
-      font-size: 32px;
-      font-weight: 700;
-      color: var(--ink);
-      line-height: 1.15;
-    }
-    .report-sub-serif {
-      font-family: var(--serif);
-      font-size: 17px;
-      font-weight: 600;
-      color: var(--ink);
-      margin-top: 4px;
-    }
-    .report-grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .report-cell {
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 14px;
-    }
-    .report-cell-lbl {
-      font-size: 12px;
-      color: var(--sub);
-      margin-bottom: 8px;
-    }
-    .report-cell-val {
-      font-family: var(--serif);
-      font-size: 22px;
-      font-weight: 700;
-    }
-
-    /* 极简罗盘画布 */
-    .mini-compass {
+    /* 视差罗盘 */
+    .compass-grid {
       position: relative;
       width: 100%;
       aspect-ratio: 1 / 1;
-      background: var(--canvas);
+      background: var(--bg);
       border: 1px solid var(--line);
-      border-radius: 16px;
+      border-radius: 10px;
       overflow: hidden;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
-    .c-axis-x { position: absolute; left: 8%; right: 8%; top: 50%; height: 1px; background: var(--line); }
-    .c-axis-y { position: absolute; top: 8%; bottom: 8%; left: 50%; width: 1px; background: var(--line); }
-    .c-lbl { position: absolute; font-size: 10.5px; color: var(--muted); }
-    .c-node {
+    .axis-h { position: absolute; left: 6%; right: 6%; top: 50%; height: 1px; background: var(--line); }
+    .axis-v { position: absolute; top: 6%; bottom: 6%; left: 50%; width: 1px; background: var(--line); }
+    .q-note { position: absolute; font-family: var(--mono); font-size: 10px; color: var(--muted); }
+    .c-dot {
       position: absolute;
       transform: translate(-50%, -50%);
-      width: 48px;
-      height: 48px;
-      border-radius: 9px;
+      width: 46px;
+      height: 46px;
+      border-radius: 6px;
       padding: 2px;
-      background: #FFF;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.14);
-      cursor: pointer;
-    }
-    .c-node.selected { outline: 2px solid var(--ink); z-index: 10; transform: translate(-50%, -50%) scale(1.12); }
-    .c-node img { width: 100%; height: 100%; object-fit: cover; border-radius: 7px; display: block; }
-
-    /* 表单与按钮 */
-    .m-btn {
-      height: 42px;
-      padding: 0 16px;
-      border-radius: 12px;
+      background: var(--panel-elev);
       border: 1px solid var(--line);
-      background: var(--surface);
-      color: var(--ink);
-      font-size: 13.5px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
       cursor: pointer;
     }
-    .m-btn.dark { background: var(--ink); color: #FFF; border-color: var(--ink); }
-    .m-btn.sm { height: 32px; padding: 0 11px; font-size: 12px; border-radius: 99px; }
-    .m-btn.danger { color: var(--danger); border-color: #ECC8C0; }
+    .c-dot.selected { border: 2px solid var(--amber); transform: translate(-50%, -50%) scale(1.12); z-index: 10; }
+    .c-dot img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; display: block; }
 
+    /* 表单控件 */
     input[type="text"], textarea {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 11px;
+      padding: 9px 11px;
+      border-radius: 8px;
       border: 1px solid var(--line);
-      background: var(--canvas);
+      background: var(--bg);
       color: var(--ink);
-      font-size: 13.5px;
+      font-size: 13px;
       font-family: inherit;
     }
-    input[type="range"] { width: 100%; accent-color: var(--ink); }
+    input[type="range"] { width: 100%; accent-color: var(--amber); }
 
-    .batch-rail { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
-    .b-thumb { width: 52px; height: 52px; border-radius: 8px; overflow: hidden; flex-shrink: 0; opacity: 0.55; border: 2px solid transparent; cursor: pointer; }
-    .b-thumb.active { opacity: 1; border-color: var(--ink); }
-    .b-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .btn-sm {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--panel-elev);
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-sm.amber { background: var(--amber); color: #141312; border-color: var(--amber); }
+    .btn-sm.danger { color: var(--danger); border-color: rgba(224,90,71,0.35); }
+
+    .batch-strip { display: flex; gap: 7px; overflow-x: auto; margin-bottom: 10px; }
+    .b-cell { width: 52px; height: 40px; border-radius: 5px; overflow: hidden; flex-shrink: 0; opacity: 0.45; border: 1.5px solid transparent; cursor: pointer; }
+    .b-cell.active { opacity: 1; border-color: var(--amber); }
+    .b-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .toast {
       position: fixed;
-      top: calc(18px + env(safe-area-inset-top));
+      top: calc(14px + env(safe-area-inset-top));
       left: 50%;
       transform: translateX(-50%);
-      background: var(--ink);
-      color: #FFF;
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 500;
+      background: var(--amber);
+      color: #141312;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
       z-index: 150;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
     }
   </style>
 </head>
 <body>
 
-<div class="stage-shell">
-  <!-- 顶部四角极简栏 -->
-  <header class="top-corners">
-    <button class="corner-icon" onclick="openSheet('settingsSheet')" aria-label="Settings">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-    </button>
-
-    <button class="series-pill-minimal" id="seriesCycleBtn" onclick="cycleSeries()">全部精选</button>
-
-    <button class="corner-icon elevated" id="inboxCornerBtn" onclick="openSheet('inboxSheet')" aria-label="Darkroom Inbox">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-      <span class="unread-pip hidden" id="unreadPip"></span>
-    </button>
+<div class="loupe-shell">
+  <!-- 顶部看片台标尺栏 -->
+  <header class="loupe-header">
+    <div class="brand-mono">
+      <span class="rec-dot"></span>
+      <span>FOLIO LITE</span>
+    </div>
+    <div class="header-tools">
+      <button class="chip-btn" id="seriesFilterBtn" onclick="cycleSeries()">ALL</button>
+      <button class="chip-btn" id="blindToggleBtn" onclick="toggleBlind()">🙈 盲评</button>
+      <button class="chip-btn" onclick="toggleTheme()" id="themeBtn" title="暗房/画廊白切换">☀️</button>
+      <button class="chip-btn" onclick="openSheet('vaultSheet')" title="备份与说明">⚙️</button>
+    </div>
   </header>
 
-  <!-- 中央单品画廊舞台 -->
-  <main class="center-hero" id="heroStage"></main>
+  <!-- 中央看片画布 + 左对齐画廊铭牌 -->
+  <main class="lightbox-stage" id="mainStage"></main>
 
-  <!-- 底部高定操作底座（4 枚线性图标 + 3 枚悬浮键） -->
-  <footer class="bottom-dock">
-    <div class="action-icons-row" id="fourIconsRow">
-      <!-- 1. 详情与编辑 -->
-      <button class="line-ico-btn" onclick="openSheet('detailSheet')" title="手记与参数">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-      </button>
-      <!-- 2. 分享短链接 -->
-      <button class="line-ico-btn" onclick="openSheet('inboxSheet')" title="分享盲评链接">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-      </button>
-      <!-- 3. 盲评遮罩开关 -->
-      <button class="line-ico-btn" id="blindIconBtn" onclick="toggleBlind()" title="盲评遮罩">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-      </button>
-      <!-- 4. 生成暗房回信纪念卡 -->
-      <button class="line-ico-btn" onclick="generateDispatchCard()" title="生成回信纪念卡">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-      </button>
-    </div>
+  <!-- 胶片接触印样过片条 -->
+  <section class="filmstrip-dock" id="filmstripDock">
+    <div class="sprocket-holes"></div>
+    <div class="strip-scroll" id="stripScroll"></div>
+    <div class="sprocket-holes bottom"></div>
+  </section>
 
-    <!-- 主底座：罗盘 + 挑片入库 + 视差报告 -->
-    <div class="primary-dock-row" id="ownerDockRow">
-      <button class="dock-sq-btn" onclick="openSheet('compassSheet')" title="审美视差罗盘">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-      </button>
+  <!-- 底部三枚暗房物理操控键 -->
+  <footer class="dock-controls" id="ownerControls">
+    <button class="dock-btn primary" onclick="openBatchModal()">+ 挑片</button>
+    <button class="dock-btn" onclick="openSheet('compassSheet')">🧭 视差罗盘</button>
+    <button class="dock-btn" onclick="openSheet('dispatchSheet')">
+      <span>🎞️ 寄出 / 显影</span>
+      <span class="unread-badge hidden" id="unreadBadge">0</span>
+    </button>
+  </footer>
 
-      <button class="dock-pill-btn" onclick="openBatchModal()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        <span data-i18n="btnCurate">挑片入库</span>
-      </button>
-
-      <button class="dock-sq-btn" onclick="openSheet('reportSheet')" title="视差报告单">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-      </button>
-    </div>
-
-    <!-- 受邀访客专属底部盲评按钮 -->
-    <div class="hidden" id="guestDockRow">
-      <button class="dock-pill-btn" style="width:100%; background:var(--ink); color:#FFF;" onclick="openSheet('guestRateSheet')">
-        <span data-i18n="btnGuestRate">🕯️ 凭第一直觉打分并寄出回信</span>
-      </button>
-    </div>
+  <!-- 受邀访客盲评底部键 -->
+  <footer class="hidden" id="guestControls">
+    <button class="dock-btn primary" style="width:100%;" onclick="openSheet('guestSheet')">🕯️ 凭第一直觉打分并寄出回信</button>
   </footer>
 </div>
 
-<!-- ================= 浮层 1：高定衬线视差报告卡（复刻截图二） ================= -->
-<div class="sheet-backdrop hidden" id="reportSheet" onclick="if(event.target===this)closeSheet('reportSheet')">
-  <div class="sheet-card">
-    <div class="sheet-head">
-      <button class="sheet-close" onclick="closeSheet('reportSheet')">✕</button>
-      <button class="m-btn sm" onclick="closeSheet('reportSheet'); generateDispatchCard();">🖼️ 导出长图</button>
+<!-- ================= 浮层 1：审美视差罗盘 + 导出回信卡 ================= -->
+<div class="backdrop hidden" id="compassSheet" onclick="if(event.target===this)closeSheet('compassSheet')">
+  <div class="sheet">
+    <div class="sheet-top">
+      <span class="sheet-title">PARALLAX COMPASS // 审美视差</span>
+      <button class="close-x" onclick="closeSheet('compassSheet')">✕</button>
     </div>
-    <div id="reportBody"></div>
-  </div>
-</div>
 
-<!-- ================= 浮层 2：极简审美视差罗盘 ================= -->
-<div class="sheet-backdrop hidden" id="compassSheet" onclick="if(event.target===this)closeSheet('compassSheet')">
-  <div class="sheet-card">
-    <div class="sheet-head">
-      <strong style="font-family:var(--serif); font-size:18px;">Aesthetic Compass</strong>
-      <button class="sheet-close" onclick="closeSheet('compassSheet')">✕</button>
-    </div>
-    <div class="mini-compass">
-      <div class="c-axis-x"></div>
-      <div class="c-axis-y"></div>
-      <span class="c-lbl" style="top:10px; left:12px;">意外惊喜</span>
-      <span class="c-lbl" style="top:10px; right:12px;">✦ 双高共识</span>
-      <span class="c-lbl" style="bottom:10px; left:12px;">练手草稿</span>
-      <span class="c-lbl" style="bottom:10px; right:12px;">自我偏爱</span>
+    <div class="compass-grid">
+      <div class="axis-h"></div>
+      <div class="axis-v"></div>
+      <span class="q-note" style="top:8px; left:10px;">意外惊喜</span>
+      <span class="q-note" style="top:8px; right:10px;">✦ 双高共识</span>
+      <span class="q-note" style="bottom:8px; left:10px;">练手草稿</span>
+      <span class="q-note" style="bottom:8px; right:10px;">自我偏爱</span>
       <div id="compassNodes"></div>
     </div>
-    <div id="compassCaption" style="font-size:12.5px; color:var(--sub); text-align:center;"></div>
+
+    <div id="parallaxDetailBox" style="background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:12px;"></div>
   </div>
 </div>
 
-<!-- ================= 浮层 3：单帧详情与编辑手记 ================= -->
-<div class="sheet-backdrop hidden" id="detailSheet" onclick="if(event.target===this)closeSheet('detailSheet')">
-  <div class="sheet-card">
-    <div class="sheet-head">
-      <strong style="font-family:var(--serif); font-size:18px;">Frame Details</strong>
-      <button class="sheet-close" onclick="closeSheet('detailSheet')">✕</button>
+<!-- ================= 浮层 2：单帧手记与参数编辑 ================= -->
+<div class="backdrop hidden" id="editSheet" onclick="if(event.target===this)closeSheet('editSheet')">
+  <div class="sheet">
+    <div class="sheet-top">
+      <span class="sheet-title">FRAME METADATA // 编辑铭牌</span>
+      <button class="close-x" onclick="closeSheet('editSheet')">✕</button>
     </div>
-    <div id="detailEditorBody"></div>
+    <div id="editFormWrap"></div>
   </div>
 </div>
 
-<!-- ================= 浮层 4：暗房信箱（生成短链接 + 显影回信） ================= -->
-<div class="sheet-backdrop hidden" id="inboxSheet" onclick="if(event.target===this)closeSheet('inboxSheet')">
-  <div class="sheet-card">
-    <div class="sheet-head">
-      <strong style="font-family:var(--serif); font-size:18px;">Darkroom Dispatch</strong>
-      <button class="sheet-close" onclick="closeSheet('inboxSheet')">✕</button>
+<!-- ================= 浮层 3：寄出底片短链接 & 显影回信 ================= -->
+<div class="backdrop hidden" id="dispatchSheet" onclick="if(event.target===this)closeSheet('dispatchSheet')">
+  <div class="sheet">
+    <div class="sheet-top">
+      <span class="sheet-title">DARKROOM DISPATCH // 冲印与显影</span>
+      <button class="close-x" onclick="closeSheet('dispatchSheet')">✕</button>
     </div>
-    <div id="inboxBody"></div>
+    <div id="dispatchBody"></div>
   </div>
 </div>
 
-<!-- ================= 浮层 5：批量挑片入库 ================= -->
-<div class="sheet-backdrop hidden" id="batchSheet" onclick="if(event.target===this)closeSheet('batchSheet')">
-  <div class="sheet-card">
-    <div class="sheet-head">
-      <strong style="font-family:var(--serif); font-size:18px;">Curate Frames</strong>
-      <button class="sheet-close" onclick="closeSheet('batchSheet')">✕</button>
+<!-- ================= 浮层 4：批量挑片（1～6张） ================= -->
+<div class="backdrop hidden" id="batchSheet" onclick="if(event.target===this)closeSheet('batchSheet')">
+  <div class="sheet">
+    <div class="sheet-top">
+      <span class="sheet-title">CURATE ROLL // 批量挑片入库</span>
+      <button class="close-x" onclick="closeSheet('batchSheet')">✕</button>
     </div>
     <div style="display:flex; flex-direction:column; gap:10px;">
-      <label class="m-btn" style="border-style:dashed; cursor:pointer;">
+      <label class="btn-sm" style="height:38px; display:flex; align-items:center; justify-content:center; border-style:dashed; cursor:pointer;">
         <span>📷 选择 1～6 张成片（自动剥离精确 GPS）</span>
-        <input type="file" id="batchInput" accept="image/*" multiple class="hidden" onchange="handleBatchFiles(event)" />
+        <input type="file" id="batchFiles" accept="image/*" multiple class="hidden" onchange="handleBatch(event)" />
       </label>
-      <div id="batchArea" class="hidden">
-        <div class="batch-rail" id="batchRail"></div>
-        <div style="background:var(--canvas); border-radius:12px; padding:8px; text-align:center; margin-bottom:10px;">
-          <img id="batchPreview" style="max-height:160px; max-width:100%; border-radius:8px; object-fit:contain;" />
+
+      <div id="batchWorkspace" class="hidden">
+        <div class="batch-strip" id="batchStrip"></div>
+        <div style="background:var(--bg); border-radius:8px; padding:6px; text-align:center; margin-bottom:8px;">
+          <img id="bPreview" style="max-height:150px; max-width:100%; object-fit:contain;" />
         </div>
         <div style="display:flex; flex-direction:column; gap:8px;">
-          <input type="text" id="bTitle" placeholder="作品标题" oninput="syncBatch('title', this.value)" />
-          <textarea id="bNote" rows="2" placeholder="快门手记 · 写下挑片初衷..." oninput="syncBatch('note', this.value)"></textarea>
+          <input type="text" id="bTitle" placeholder="作品标题" oninput="syncB('title', this.value)" />
+          <textarea id="bNote" rows="2" placeholder="快门手记 · 挑片理由或光线思路..." oninput="syncB('note', this.value)"></textarea>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <input type="text" id="bSeries" placeholder="影集名" oninput="syncBatch('series', this.value)" />
-            <input type="text" id="bCity" placeholder="城市" oninput="syncBatch('city', this.value)" />
+            <input type="text" id="bSeries" placeholder="影集名" oninput="syncB('series', this.value)" />
+            <input type="text" id="bCity" placeholder="城市" oninput="syncB('city', this.value)" />
           </div>
           <div>
-            <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:600;">
-              <span>自评分</span><span id="bScoreVal">4.2 ★</span>
+            <div style="display:flex; justify-content:space-between; font-family:var(--mono); font-size:11.5px;">
+              <span>SELF SCORE</span><span id="bScoreTxt">4.2 ★</span>
             </div>
-            <input type="range" id="bScore" min="1" max="5" step="0.1" value="4.2" oninput="syncBatchScore(this.value)" />
+            <input type="range" id="bScore" min="1" max="5" step="0.1" value="4.2" oninput="syncBScore(this.value)" />
           </div>
-          <button class="m-btn dark" style="width:100%;" onclick="commitBatch()" id="bSaveBtn">确认入库</button>
+          <button class="dock-btn primary" style="width:100%;" onclick="commitBatch()" id="bSaveBtn">收入看片台</button>
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- ================= 浮层 6：受邀访客盲评打分 ================= -->
-<div class="sheet-backdrop hidden" id="guestRateSheet" onclick="if(event.target===this)closeSheet('guestRateSheet')">
-  <div class="sheet-card">
-    <div class="sheet-head">
-      <strong style="font-family:var(--serif); font-size:18px;">Blind Critique</strong>
-      <button class="sheet-close" onclick="closeSheet('guestRateSheet')">✕</button>
+<!-- ================= 浮层 5：访客盲评打分 ================= -->
+<div class="backdrop hidden" id="guestSheet" onclick="if(event.target===this)closeSheet('guestSheet')">
+  <div class="sheet">
+    <div class="sheet-top">
+      <span class="sheet-title">BLIND CRITIQUE // 寄出回信</span>
+      <button class="close-x" onclick="closeSheet('guestSheet')">✕</button>
     </div>
     <div style="display:flex; flex-direction:column; gap:10px;">
-      <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600;">
-        <span>直觉打分</span><strong id="gScoreLabel">4.5 ★</strong>
+      <div style="display:flex; justify-content:space-between; font-family:var(--mono); font-size:12px;">
+        <span>YOUR SCORE</span><strong id="gScoreTxt">4.5 ★</strong>
       </div>
-      <input type="range" id="gScoreSlider" min="1" max="5" step="0.1" value="4.5" oninput="document.getElementById('gScoreLabel').textContent=Number(this.value).toFixed(1)+' ★'" />
-      <input type="text" id="gAuthorInput" placeholder="你的署名（选填）" />
-      <textarea id="gCommentInput" rows="2" placeholder="写一句看片感受..."></textarea>
-      <button class="m-btn dark" style="width:100%;" onclick="sendGuestReply()">📨 寄出暗房回信</button>
-      <button class="m-btn sm" onclick="location.href=location.origin+location.pathname">返回我的暗房</button>
+      <input type="range" id="gScore" min="1" max="5" step="0.1" value="4.5" oninput="document.getElementById('gScoreTxt').textContent=Number(this.value).toFixed(1)+' ★'" />
+      <input type="text" id="gAuthor" placeholder="署名（选填）" />
+      <textarea id="gComment" rows="2" placeholder="写一句看片感受..."></textarea>
+      <button class="dock-btn primary" style="width:100%;" onclick="submitGuestReply()">📨 寄出暗房回信</button>
+      <button class="btn-sm" onclick="location.href=location.origin+location.pathname">返回我的看片台</button>
     </div>
   </div>
 </div>
 
-<!-- ================= 浮层 7：设置与保险箱 ================= -->
-<div class="sheet-backdrop hidden" id="settingsSheet" onclick="if(event.target===this)closeSheet('settingsSheet')">
-  <div class="sheet-card">
-    <div class="sheet-head">
-      <strong style="font-family:var(--serif); font-size:18px;">Vault & Guide</strong>
-      <button class="sheet-close" onclick="closeSheet('settingsSheet')">✕</button>
+<!-- ================= 浮层 6：生成的胶片回信长图 ================= -->
+<div class="backdrop hidden" id="cardSheet" onclick="if(event.target===this)closeSheet('cardSheet')">
+  <div class="sheet">
+    <div class="sheet-top">
+      <span class="sheet-title">CONTACT CARD // 显影回信卡</span>
+      <button class="close-x" onclick="closeSheet('cardSheet')">✕</button>
     </div>
-    <div style="font-size:12.5px; color:var(--sub); line-height:1.7; margin-bottom:14px;">
-      1. 点击底部「挑片入库」可一次批量精选 1～6 张成片；<br>
-      2. 点击右上角信箱生成短链接发给好友盲评；<br>
-      3. 显影回信后点击右下角 📊 查看视差报告并导出长图。
+    <div style="background:var(--bg); border-radius:8px; padding:8px; text-align:center;">
+      <img id="cardPreviewImg" style="max-width:100%; max-height:56dvh; border-radius:4px;" />
     </div>
-    <div style="border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:12px;">
-      <div style="font-size:12px; font-weight:600; margin-bottom:6px;">🔐 暗房寄存柜（跨设备密钥同步）</div>
-      <div style="display:flex; gap:6px; margin-bottom:8px;">
-        <input type="text" id="lockerInput" placeholder="LOCK-XXXX-XXXX" />
-        <button class="m-btn sm" onclick="pullLocker()">取回</button>
+    <a id="cardDownloadA" download="folio-lite-card.png" class="dock-btn primary" style="width:100%; margin-top:10px; text-decoration:none;">⬇️ 保存回信纪念卡</a>
+  </div>
+</div>
+
+<!-- ================= 浮层 7：设置与寄存柜 ================= -->
+<div class="backdrop hidden" id="vaultSheet" onclick="if(event.target===this)closeSheet('vaultSheet')">
+  <div class="sheet">
+    <div class="sheet-top">
+      <span class="sheet-title">VAULT & GUIDE // 暗房保险箱</span>
+      <button class="close-x" onclick="closeSheet('vaultSheet')">✕</button>
+    </div>
+    <div style="font-size:12.5px; color:var(--sub); line-height:1.65; margin-bottom:12px;">
+      • 双击看片台照片可开启 1.75x 暗房放大镜检视细节；<br>
+      • 底部「+ 挑片」支持一次批量入选 1～6 张成片；<br>
+      • 与 Folio Studio 共用云端数据表，本地缓存独立隔离。
+    </div>
+    <div style="border:1px solid var(--line); border-radius:8px; padding:10px; margin-bottom:10px;">
+      <div style="font-family:var(--mono); font-size:11px; color:var(--amber); margin-bottom:6px;">DARKROOM LOCKER // 跨设备密钥同步</div>
+      <div style="display:flex; gap:6px; margin-bottom:7px;">
+        <input type="text" id="lockerCodeInput" placeholder="LOCK-XXXX-XXXX" />
+        <button class="btn-sm" onclick="pullLocker()">取回</button>
       </div>
-      <button class="m-btn dark sm" style="width:100%;" onclick="pushLocker()">☁️ 同步当前暗房至云端</button>
+      <button class="btn-sm amber" style="width:100%;" onclick="pushLocker()">☁️ 同步当前看片台至寄存柜</button>
     </div>
     <div style="display:flex; gap:8px;">
-      <button class="m-btn sm" style="flex:1;" onclick="exportJson()">📦 导出 JSON</button>
-      <label class="m-btn sm" style="flex:1; cursor:pointer;">📂 导入 JSON<input type="file" accept=".json" class="hidden" onchange="importJson(event)" /></label>
+      <button class="btn-sm" style="flex:1;" onclick="exportJson()">📦 导出 JSON</button>
+      <label class="btn-sm" style="flex:1; display:flex; align-items:center; justify-content:center; cursor:pointer;">
+        📂 导入 JSON<input type="file" accept=".json" class="hidden" onchange="importJson(event)" />
+      </label>
     </div>
-  </div>
-</div>
-
-<!-- ================= 浮层 8：生成的回信纪念长图 ================= -->
-<div class="sheet-backdrop hidden" id="cardSheet" onclick="if(event.target===this)closeSheet('cardSheet')">
-  <div class="sheet-card">
-    <div class="sheet-head">
-      <strong style="font-family:var(--serif); font-size:18px;">Dispatch Card</strong>
-      <button class="sheet-close" onclick="closeSheet('cardSheet')">✕</button>
-    </div>
-    <div style="background:var(--canvas); border-radius:14px; padding:10px; text-align:center;">
-      <img id="cardImgPreview" style="max-width:100%; max-height:58dvh; border-radius:8px;" />
-    </div>
-    <a id="cardDownloadBtn" download="folio-card.png" class="m-btn dark" style="width:100%; margin-top:12px; text-decoration:none;">⬇️ 保存回信纪念卡</a>
   </div>
 </div>
 
 <div class="toast hidden" id="toast"></div>
 
 <script>
+  /* ================= 1. 复用现有 Supabase 配置（零 SQL 改动） ================= */
   const SUPABASE_URL = 'https://zmgfhfeqtapnahevryec.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_MYx-a3KaN3XUdrhlEkB6Sw_ehIPlGkq';
   const sb = SUPABASE_URL.startsWith('http') ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-  const LITE_KEY = 'folio_lite_state';
-  const V3_KEY = 'folio_v3_state';
+  /* ================= 2. 独立缓存隔离（不覆盖 Folio Studio） ================= */
+  const LITE_STORAGE_KEY = 'folio_lite_pure_state';
+  const STUDIO_STORAGE_KEY = 'folio_v3_state';
+
   let blindMode = false;
   let activeSeries = 'ALL';
   let isGuest = false;
@@ -661,11 +660,11 @@
   let batchQueue = [];
   let batchIdx = 0;
 
-  const sampleState = {
+  const defaultSample = {
     photos: [{
-      id: 'lite_sample_1',
+      id: 'lite_demo_01',
       isSample: true,
-      title: 'Dusk Window',
+      title: 'Dusk Window // 暮色窗格',
       note: '傍晚六点半的冷暖交界，留住最后一点余光。',
       series: '日常精选',
       city: '上海',
@@ -673,30 +672,37 @@
       lens: '35mm f/1.8',
       selfScore: 4.4,
       peerScores: [4.7],
-      comments: [{ author: '阿林', score: 4.7, text: '冷暖反差非常克制，很有静谧感。' }],
-      image: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="800" height="600" fill="#22201D"/><circle cx="510" cy="250" r="145" fill="#B88635" opacity="0.38"/><text x="400" y="310" fill="#F4F2ED" font-family="Georgia,serif" font-size="24" text-anchor="middle">Folio Lite · Quiet Darkroom</text></svg>`)
+      comments: [{ author: '阿林', score: 4.7, text: '冷暖反差非常克制，很有暗房印样感。' }],
+      image: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><rect width="900" height="600" fill="#181715"/><circle cx="570" cy="250" r="160" fill="#D49B4B" opacity="0.34"/><text x="450" y="310" fill="#F2EFE9" font-family="monospace" font-size="20" text-anchor="middle">FOLIO LITE · CONTACT SHEET</text></svg>`)
     }],
     rolls: [],
     unreadReplies: [],
     lockerCode: ''
   };
 
-  let state = loadState();
+  let state = initState();
   let selectedId = state.photos[0]?.id || null;
 
-  function loadState() {
-    for (const k of [LITE_KEY, V3_KEY]) {
-      try {
-        const raw = JSON.parse(localStorage.getItem(k));
-        if (raw && Array.isArray(raw.photos) && raw.photos.length) {
-          return { photos: raw.photos, rolls: raw.rolls || [], unreadReplies: raw.unreadReplies || [], lockerCode: raw.lockerCode || '' };
-        }
-      } catch (e) {}
-    }
-    return JSON.parse(JSON.stringify(sampleState));
+  function initState() {
+    try {
+      const liteRaw = JSON.parse(localStorage.getItem(LITE_STORAGE_KEY));
+      if (liteRaw && Array.isArray(liteRaw.photos) && liteRaw.photos.length) {
+        return { photos: liteRaw.photos, rolls: liteRaw.rolls || [], unreadReplies: liteRaw.unreadReplies || [], lockerCode: liteRaw.lockerCode || '' };
+      }
+      // 首次打开时兼容迁移 Studio 照片但不反向覆盖
+      const studioRaw = JSON.parse(localStorage.getItem(STUDIO_STORAGE_KEY));
+      if (studioRaw && Array.isArray(studioRaw.photos) && studioRaw.photos.length) {
+        const cloned = { photos: studioRaw.photos, rolls: studioRaw.rolls || [], unreadReplies: [], lockerCode: studioRaw.lockerCode || '' };
+        localStorage.setItem(LITE_STORAGE_KEY, JSON.stringify(cloned));
+        return cloned;
+      }
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(defaultSample));
   }
 
-  function persist() { localStorage.setItem(LITE_KEY, JSON.stringify(state)); }
+  function persist() {
+    localStorage.setItem(LITE_STORAGE_KEY, JSON.stringify(state));
+  }
 
   function getList() {
     const real = state.photos.filter(p => !p.isSample);
@@ -709,214 +715,206 @@
     return p.peerScores.reduce((a, b) => a + Number(b), 0) / p.peerScores.length;
   }
 
-  function cycleSeries() {
-    const real = state.photos.filter(p => !p.isSample);
-    const base = real.length ? real : state.photos;
-    const list = ['ALL', ...new Set(base.map(p => p.series || '日常精选'))];
-    const next = list[(list.indexOf(activeSeries) + 1) % list.length];
-    activeSeries = next;
-    renderStage();
+  function toggleTheme() {
+    const light = document.body.classList.toggle('gallery-light');
+    document.getElementById('themeBtn').textContent = light ? '🌙' : '☀️';
   }
 
   function toggleBlind() {
     blindMode = !blindMode;
-    document.getElementById('blindIconBtn').classList.toggle('active-state', blindMode);
-    renderStage();
+    document.getElementById('blindToggleBtn').classList.toggle('active', blindMode);
+    renderAll();
     toast(blindMode ? '🙈 盲评遮罩已开启' : '👁️ 已显示评分');
+  }
+
+  function cycleSeries() {
+    const real = state.photos.filter(p => !p.isSample);
+    const base = real.length ? real : state.photos;
+    const seriesList = ['ALL', ...new Set(base.map(p => p.series || '日常精选'))];
+    activeSeries = seriesList[(seriesList.indexOf(activeSeries) + 1) % seriesList.length];
+    renderAll();
   }
 
   function selectFrame(id) {
     selectedId = id;
-    renderStage();
+    renderAll();
   }
 
-  /* ================= 渲染主舞台（单中心焦点） ================= */
-  function renderStage() {
+  /* ================= 3. 渲染看片台 + 接触印样过片条 ================= */
+  function renderAll() {
     const list = getList();
     if (!list.find(p => p.id === selectedId)) selectedId = list[0]?.id || null;
-    document.getElementById('seriesCycleBtn').textContent = activeSeries === 'ALL' ? `全部 (${list.length})` : `${activeSeries} (${list.length})`;
 
+    document.getElementById('seriesFilterBtn').textContent = activeSeries === 'ALL' ? `ALL (${list.length})` : `${activeSeries} (${list.length})`;
+
+    const stage = document.getElementById('mainStage');
     const p = state.photos.find(item => item.id === selectedId);
-    const stage = document.getElementById('heroStage');
+    const idx = list.findIndex(item => item.id === selectedId);
+
     if (!p) {
-      stage.innerHTML = `<div style="color:var(--muted); font-family:var(--serif); font-size:18px;">暂无成片，点击下方「挑片入库」</div>`;
+      stage.innerHTML = `<div style="text-align:center; color:var(--muted); font-family:var(--mono); font-size:13px;">NO FRAMES // 点击左下角「+ 挑片」入库</div>`;
+      document.getElementById('stripScroll').innerHTML = '';
       return;
     }
 
-    const dotsHtml = list.length > 1 ? `
-      <div class="dots-rail">
-        ${list.map(item => `<button class="rail-dot ${item.id === selectedId ? 'active' : ''}" onclick="selectFrame('${item.id}')"></button>`).join('')}
-      </div>
-    ` : '';
+    const s = Number(p.selfScore || 3.5);
+    const a = peerAvg(p);
+    const hide = blindMode || isGuest;
+    const scoreTag = hide
+      ? '🙈 BLIND'
+      : (a === null ? `SELF ${s.toFixed(1)}★` : `SELF ${s.toFixed(1)} · PEER ${a.toFixed(1)}`);
 
     stage.innerHTML = `
-      <div class="art-frame" onclick="nextFrame()">
+      <div class="frame-viewport" id="loupeBox" ondblclick="this.classList.toggle('zoomed')">
+        <span class="frame-index-tag">#${String(idx + 1).padStart(2, '0')} / ${String(list.length).padStart(2, '0')}</span>
         <img src="${p.image}" alt="" oncontextmenu="return false;" />
+        <span class="loupe-hint">双击放大检视</span>
       </div>
-      <h1 class="art-title">${esc(p.title)}</h1>
-      <div class="art-meta-line">${esc(p.camera || 'Camera')} · ${esc(p.lens || '35mm')}${p.city ? ' · ' + esc(p.city) : ''}</div>
-      <p class="art-note-line">${esc(p.note || '')}</p>
-      ${dotsHtml}
+
+      <div class="placard-row">
+        <div class="placard-left">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <h1 class="placard-title">${esc(p.title)}</h1>
+            ${isGuest ? '' : `<button class="btn-sm" style="height:22px; padding:0 7px; font-size:10.5px;" onclick="openSheet('editSheet')">✎</button>`}
+          </div>
+          <p class="placard-note">${esc(p.note || '')}</p>
+        </div>
+        <div class="placard-right">
+          <div class="exif-stamp">${esc(p.camera || 'CAMERA')}<br>${esc(p.lens || '35mm')}${p.city ? ' · ' + esc(p.city) : ''}</div>
+          <span class="score-pill-inline" onclick="openSheet('compassSheet')" style="cursor:pointer;">${scoreTag}</span>
+        </div>
+      </div>
     `;
+
+    // 渲染接触印样胶片过片条
+    document.getElementById('stripScroll').innerHTML = list.map((item, i) => `
+      <div class="strip-frame ${item.id === selectedId ? 'selected' : ''}" onclick="selectFrame('${item.id}')">
+        <img src="${item.image}" alt="" />
+        <span class="strip-num">${String(i + 1).padStart(2, '0')}</span>
+      </div>
+    `).join('');
   }
 
-  function nextFrame() {
-    const list = getList();
-    if (list.length <= 1) return;
-    const idx = list.findIndex(p => p.id === selectedId);
-    selectedId = list[(idx + 1) % list.length].id;
-    renderStage();
-  }
-
-  /* ================= 渲染浮层内容 ================= */
+  /* ================= 4. 浮层渲染（视差罗盘 / 编辑 / 冲印显影） ================= */
   function openSheet(id) {
-    if (id === 'reportSheet') renderReportSheet();
     if (id === 'compassSheet') renderCompassSheet();
-    if (id === 'detailSheet') renderDetailSheet();
-    if (id === 'inboxSheet') renderInboxSheet();
-    if (id === 'settingsSheet') document.getElementById('lockerInput').value = state.lockerCode || '';
+    if (id === 'editSheet') renderEditSheet();
+    if (id === 'dispatchSheet') renderDispatchSheet();
+    if (id === 'vaultSheet') document.getElementById('lockerCodeInput').value = state.lockerCode || '';
     document.getElementById(id).classList.remove('hidden');
   }
   function closeSheet(id) { document.getElementById(id).classList.add('hidden'); }
 
-  function renderReportSheet() {
-    const p = state.photos.find(item => item.id === selectedId);
-    if (!p) return;
-    const s = Number(p.selfScore || 3.5);
-    const a = peerAvg(p);
-    const hide = blindMode || isGuest;
-    const delta = a === null ? '--' : Math.abs(s - a).toFixed(1);
-
-    let zoneTitle = 'Waiting for Peers';
-    let zoneSub = '暂未收到同好盲评回信';
-    if (!hide && a !== null) {
-      if (s >= 3.5 && a >= 3.5) { zoneTitle = 'Shared Resonance'; zoneSub = '双高共识 · 你的直觉与同好高度同频'; }
-      else if (s < 3.5 && a >= 3.5) { zoneTitle = 'Hidden Gem'; zoneSub = '意外惊喜 · 同好发现了你忽略的光芒'; }
-      else if (s >= 3.5 && a < 3.5) { zoneTitle = 'Personal Muse'; zoneSub = '自我偏爱 · 属于你个人的私藏审美'; }
-      else { zoneTitle = 'Contact Sheet'; zoneSub = '练手草稿 · 一次安静的快门尝试'; }
-    }
-
-    const repliesHtml = (p.comments || []).map(c => `
-      <div style="border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-top:8px; font-size:13px;">
-        <div style="display:flex; justify-content:space-between; font-weight:600; margin-bottom:2px;">
-          <span>${esc(c.author || '匿名同好')}</span>
-          <span>${hide ? '🙈' : Number(c.score).toFixed(1) + ' ★'}</span>
-        </div>
-        <div style="color:var(--sub);">${esc(c.text || '')}</div>
-      </div>
-    `).join('');
-
-    document.getElementById('reportBody').innerHTML = `
-      <div style="text-align:center; margin-bottom:14px;">
-        <img src="${p.image}" style="width:76px; height:76px; object-fit:cover; border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,0.12);" />
-        <h2 style="font-family:var(--serif); font-size:22px; margin:10px 0 0;">Aesthetic Parallax</h2>
-      </div>
-
-      <div class="report-hero-box">
-        <div class="report-kicker">CURATORIAL QUADRANT</div>
-        <div class="report-big-serif">${hide ? 'Blind Mask' : zoneTitle}</div>
-        <div class="report-sub-serif">${hide ? '已开启盲评遮罩' : zoneSub}</div>
-      </div>
-
-      <div class="report-grid-2">
-        <div class="report-cell">
-          <div class="report-cell-lbl">Self Score</div>
-          <div class="report-cell-val">${hide ? '🙈' : s.toFixed(1) + ' ★'}</div>
-        </div>
-        <div class="report-cell">
-          <div class="report-cell-lbl">Peer Avg (${p.peerScores?.length || 0})</div>
-          <div class="report-cell-val">${hide ? '🙈' : (a === null ? '--' : a.toFixed(1) + ' ★')}</div>
-        </div>
-        <div class="report-cell">
-          <div class="report-cell-lbl">Parallax Delta</div>
-          <div class="report-cell-val">${hide ? '🙈' : delta}</div>
-        </div>
-        <div class="report-cell">
-          <div class="report-cell-lbl">Series</div>
-          <div class="report-cell-val" style="font-size:17px;">${esc(p.series || '日常精选')}</div>
-        </div>
-      </div>
-      ${repliesHtml}
-    `;
-  }
-
   function renderCompassSheet() {
     const list = getList();
+    const coordSeen = {};
     document.getElementById('compassNodes').innerHTML = list.map(p => {
       const s = Number(p.selfScore || 3.5);
       const a = peerAvg(p);
-      const x = 14 + ((Math.min(5, Math.max(1, s)) - 1) / 4) * 72;
-      const y = a === null ? 50 : (86 - ((Math.min(5, Math.max(1, a)) - 1) / 4) * 72);
-      return `<div class="c-node ${p.id === selectedId ? 'selected' : ''}" style="left:${x}%; top:${y}%;" onclick="selectFrame('${p.id}'); renderCompassSheet();"><img src="${p.image}" /></div>`;
+      const key = `${s.toFixed(1)}_${a === null ? 'n' : a.toFixed(1)}`;
+      const c = coordSeen[key] || 0;
+      coordSeen[key] = c + 1;
+      const offsetX = c === 0 ? 0 : Math.cos(c * 1.4) * 2.5;
+      const offsetY = c === 0 ? 0 : Math.sin(c * 1.4) * 2.5;
+      const x = 13 + ((Math.min(5, Math.max(1, s)) - 1) / 4) * 74 + offsetX;
+      const y = (a === null ? 50 : (87 - ((Math.min(5, Math.max(1, a)) - 1) / 4) * 74)) + offsetY;
+      return `<div class="c-dot ${p.id === selectedId ? 'selected' : ''}" style="left:${x}%; top:${y}%;" onclick="selectFrame('${p.id}'); renderCompassSheet();"><img src="${p.image}" /></div>`;
     }).join('');
+
     const cur = state.photos.find(p => p.id === selectedId);
-    document.getElementById('compassCaption').textContent = cur ? `当前选中：《${cur.title}》` : '';
+    const box = document.getElementById('parallaxDetailBox');
+    if (!cur) { box.innerHTML = ''; return; }
+    const s = Number(cur.selfScore || 3.5);
+    const a = peerAvg(cur);
+    const hide = blindMode || isGuest;
+    const repliesHtml = (cur.comments || []).map(c => `
+      <div style="border-top:1px solid var(--line); padding-top:7px; margin-top:7px; font-size:12px;">
+        <div style="display:flex; justify-content:space-between; color:var(--blue); font-weight:600;">
+          <span>${esc(c.author || '匿名同好')}</span>
+          <span>${hide ? '🙈' : Number(c.score).toFixed(1) + ' ★'}</span>
+        </div>
+        <div style="color:var(--sub); margin-top:2px;">${esc(c.text || '')}</div>
+      </div>
+    `).join('');
+
+    box.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <strong style="font-size:13.5px;">${esc(cur.title)}</strong>
+        ${(!hide && a !== null) ? `<button class="btn-sm amber" onclick="closeSheet('compassSheet'); generateDispatchCard();">🖼️ 生成回信卡</button>` : ''}
+      </div>
+      <div style="font-family:var(--mono); font-size:11.5px; color:var(--sub);">
+        自评: <strong style="color:var(--amber);">${hide ? '🙈' : s.toFixed(1) + '★'}</strong> &nbsp;|&nbsp;
+        同好均分: <strong style="color:var(--blue);">${hide ? '🙈' : (a === null ? '--' : a.toFixed(1) + '★')}</strong>
+        ${(!hide && a !== null) ? ` &nbsp;|&nbsp; 视差: ${Math.abs(s - a).toFixed(1)}` : ''}
+      </div>
+      ${repliesHtml || `<div style="font-size:11.5px; color:var(--muted); margin-top:6px;">去「寄出 / 显影」生成短链接邀请好友盲评吧。</div>`}
+    `;
   }
 
-  function renderDetailSheet() {
+  function renderEditSheet() {
     const p = state.photos.find(item => item.id === selectedId);
     if (!p) return;
-    document.getElementById('detailEditorBody').innerHTML = `
-      <div style="display:flex; flex-direction:column; gap:10px;">
-        <input type="text" id="edTitle" value="${esc(p.title)}" />
-        <textarea id="edNote" rows="3">${esc(p.note)}</textarea>
+    document.getElementById('editFormWrap').innerHTML = `
+      <div style="display:flex; flex-direction:column; gap:9px;">
+        <input type="text" id="eTitle" value="${esc(p.title)}" />
+        <textarea id="eNote" rows="3">${esc(p.note)}</textarea>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <input type="text" id="edSeries" value="${esc(p.series)}" />
-          <input type="text" id="edCity" value="${esc(p.city || '')}" placeholder="城市" />
+          <input type="text" id="eSeries" value="${esc(p.series)}" />
+          <input type="text" id="eCity" value="${esc(p.city || '')}" placeholder="城市" />
         </div>
         <div>
-          <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:600;">
-            <span>自评分数</span><span id="edScoreTxt">${Number(p.selfScore).toFixed(1)} ★</span>
+          <div style="display:flex; justify-content:space-between; font-family:var(--mono); font-size:11.5px;">
+            <span>SELF SCORE</span><span id="eScoreLbl">${Number(p.selfScore).toFixed(1)} ★</span>
           </div>
-          <input type="range" id="edScore" min="1" max="5" step="0.1" value="${p.selfScore}" oninput="document.getElementById('edScoreTxt').textContent=Number(this.value).toFixed(1)+' ★'" />
+          <input type="range" id="eScore" min="1" max="5" step="0.1" value="${p.selfScore}" oninput="document.getElementById('eScoreLbl').textContent=Number(this.value).toFixed(1)+' ★'" />
         </div>
         <div style="display:flex; gap:8px;">
-          <button class="m-btn dark" style="flex:1;" onclick="saveDetailEdit()">保存修改</button>
-          <button class="m-btn danger" onclick="deleteFrame()">删除</button>
+          <button class="btn-sm amber" style="flex:1; height:36px;" onclick="saveEdit()">保存修改</button>
+          <button class="btn-sm danger" style="height:36px;" onclick="deleteCurrent()">删除</button>
         </div>
       </div>
     `;
   }
 
-  function saveDetailEdit() {
+  function saveEdit() {
     const p = state.photos.find(item => item.id === selectedId);
     if (!p) return;
-    p.title = document.getElementById('edTitle').value.trim() || p.title;
-    p.note = document.getElementById('edNote').value.trim();
-    p.series = document.getElementById('edSeries').value.trim() || '日常精选';
-    p.city = document.getElementById('edCity').value.trim();
-    p.selfScore = Number(document.getElementById('edScore').value);
+    p.title = document.getElementById('eTitle').value.trim() || p.title;
+    p.note = document.getElementById('eNote').value.trim();
+    p.series = document.getElementById('eSeries').value.trim() || '日常精选';
+    p.city = document.getElementById('eCity').value.trim();
+    p.selfScore = Number(document.getElementById('eScore').value);
     persist();
-    closeSheet('detailSheet');
-    renderStage();
-    toast('已更新手记');
+    closeSheet('editSheet');
+    renderAll();
+    toast('已更新铭牌与自评');
   }
 
-  function deleteFrame() {
+  function deleteCurrent() {
     state.photos = state.photos.filter(p => p.id !== selectedId);
     selectedId = state.photos[0]?.id || null;
     persist();
-    closeSheet('detailSheet');
-    renderStage();
-    toast('已移除');
+    closeSheet('editSheet');
+    renderAll();
+    toast('已从看片台移除');
   }
 
-  /* ================= 批量挑片 ================= */
+  /* ================= 5. 批量挑片 ================= */
   function openBatchModal() {
     batchQueue = [];
     batchIdx = 0;
-    document.getElementById('batchArea').classList.add('hidden');
-    document.getElementById('batchInput').value = '';
+    document.getElementById('batchWorkspace').classList.add('hidden');
+    document.getElementById('batchFiles').value = '';
     openSheet('batchSheet');
   }
 
-  async function handleBatchFiles(e) {
+  async function handleBatch(e) {
     const files = Array.from(e.target.files || []).slice(0, 6);
     if (!files.length) return;
     batchQueue = [];
     for (let i = 0; i < files.length; i++) {
       const f = files[i];
-      let camera = 'Camera', lens = '35mm';
+      let camera = 'CAMERA', lens = '35mm';
       try {
         if (window.exifr) {
           const ex = await window.exifr.parse(f, ['Model', 'FocalLength', 'FNumber']);
@@ -926,7 +924,7 @@
           }
         }
       } catch (err) {}
-      const url = await compressImg(f);
+      const imgUrl = await compressImg(f);
       batchQueue.push({
         id: 'p_' + Date.now() + '_' + i,
         title: f.name.replace(/\.[^.]+$/, '') || `Frame #${i + 1}`,
@@ -938,11 +936,11 @@
         selfScore: 4.2,
         peerScores: [],
         comments: [],
-        image: url
+        image: imgUrl
       });
     }
     batchIdx = 0;
-    document.getElementById('batchArea').classList.remove('hidden');
+    document.getElementById('batchWorkspace').classList.remove('hidden');
     renderBatch();
   }
 
@@ -972,23 +970,23 @@
   function renderBatch() {
     const it = batchQueue[batchIdx];
     if (!it) return;
-    document.getElementById('batchRail').innerHTML = batchQueue.map((item, i) => `
-      <div class="b-thumb ${i === batchIdx ? 'active' : ''}" onclick="batchIdx=${i}; renderBatch();"><img src="${item.image}" /></div>
+    document.getElementById('batchStrip').innerHTML = batchQueue.map((item, i) => `
+      <div class="b-cell ${i === batchIdx ? 'active' : ''}" onclick="batchIdx=${i}; renderBatch();"><img src="${item.image}" /></div>
     `).join('');
-    document.getElementById('batchPreview').src = it.image;
+    document.getElementById('bPreview').src = it.image;
     document.getElementById('bTitle').value = it.title;
     document.getElementById('bNote').value = it.note;
     document.getElementById('bSeries').value = it.series;
     document.getElementById('bCity').value = it.city;
     document.getElementById('bScore').value = it.selfScore;
-    document.getElementById('bScoreVal').textContent = Number(it.selfScore).toFixed(1) + ' ★';
-    document.getElementById('bSaveBtn').textContent = `✨ 收入暗房（共 ${batchQueue.length} 张）`;
+    document.getElementById('bScoreTxt').textContent = Number(it.selfScore).toFixed(1) + ' ★';
+    document.getElementById('bSaveBtn').textContent = `✨ 收入看片台（共 ${batchQueue.length} 张）`;
   }
 
-  function syncBatch(k, v) { if (batchQueue[batchIdx]) batchQueue[batchIdx][k] = v; }
-  function syncBatchScore(v) {
+  function syncB(k, v) { if (batchQueue[batchIdx]) batchQueue[batchIdx][k] = v; }
+  function syncBScore(v) {
     if (batchQueue[batchIdx]) batchQueue[batchIdx].selfScore = Number(v);
-    document.getElementById('bScoreVal').textContent = Number(v).toFixed(1) + ' ★';
+    document.getElementById('bScoreTxt').textContent = Number(v).toFixed(1) + ' ★';
   }
 
   function commitBatch() {
@@ -998,76 +996,78 @@
     selectedId = state.photos[0].id;
     persist();
     closeSheet('batchSheet');
-    renderStage();
+    renderAll();
     toast(`✨ 已收入 ${batchQueue.length} 张成片`);
   }
 
-  /* ================= 短链接与信箱 ================= */
-  function renderInboxSheet() {
+  /* ================= 6. 短链接冲印、回信显影与访客盲评 ================= */
+  function renderDispatchSheet() {
     const list = getList();
     const rollsHtml = state.rolls.map(r => `
-      <div style="border:1px solid var(--line); border-radius:12px; padding:10px; margin-top:8px; display:flex; justify-content:space-between; align-items:center;">
-        <div style="font-size:12.5px;"><strong>?roll=${r.rollId}</strong> · ${esc(r.label)} (${r.count}张)</div>
+      <div style="border:1px solid var(--line); border-radius:8px; padding:9px; margin-top:8px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="font-family:var(--mono); font-size:11.5px;"><strong>?roll=${r.rollId}</strong> · ${esc(r.label)} (${r.count}张)</div>
         <div style="display:flex; gap:6px;">
-          <button class="m-btn sm" onclick="copyText('${r.url}')">复制</button>
-          <button class="m-btn danger sm" onclick="destroyRoll('${r.rollId}')">销毁</button>
+          <button class="btn-sm" onclick="copyText('${r.url}')">复制</button>
+          <button class="btn-sm danger" onclick="destroyRoll('${r.rollId}')">销毁</button>
         </div>
       </div>
     `).join('');
 
     const repsHtml = state.unreadReplies.length
       ? state.unreadReplies.map((rep, i) => `
-          <div style="border:1px solid var(--line); border-radius:12px; padding:10px; margin-top:8px;">
-            <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600;">
+          <div style="border:1px solid var(--line); border-radius:8px; padding:9px; margin-top:8px;">
+            <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:600;">
               <span>📩 ${esc(rep.author || '匿名同好')} · ${Number(rep.score).toFixed(1)} ★</span>
-              <button class="m-btn dark sm" onclick="developReply(${i})">显影合入</button>
+              <button class="btn-sm amber" onclick="developReply(${i})">显影合入</button>
             </div>
-            <div style="font-size:12.5px; color:var(--sub); margin-top:4px;">${esc(rep.comment || '')}</div>
+            <div style="font-size:12px; color:var(--sub); margin-top:3px;">${esc(rep.comment || '')}</div>
           </div>
         `).join('')
       : `<div style="font-size:12px; color:var(--muted); margin-top:8px;">暂无待显影的新回信</div>`;
 
-    document.getElementById('inboxBody').innerHTML = `
-      <button class="m-btn dark" style="width:100%;" onclick="createRoll()">✨ 冲印当前影集盲评链接（${list.length}张）</button>
+    document.getElementById('dispatchBody').innerHTML = `
+      <button class="dock-btn primary" style="width:100%;" onclick="createRoll()">✨ 冲印当前影集盲评链接（${list.length}张）</button>
       ${rollsHtml}
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:18px;">
-        <strong style="font-size:13.5px;">待显影回信</strong>
-        <button class="m-btn sm" onclick="checkReplies(true)">🔄 检查</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
+        <strong style="font-family:var(--mono); font-size:12px;">INCOMING REPLIES // 待显影</strong>
+        <button class="btn-sm" onclick="checkReplies(true)">🔄 检查</button>
       </div>
       ${repsHtml}
     `;
   }
 
   async function createRoll() {
-    if (!sb) { toast('请先配置 Supabase'); return; }
+    if (!sb) { toast('请在代码顶部配置 SUPABASE_URL 与 KEY'); return; }
     const list = getList();
     if (!list.length) return;
     const rollId = Math.random().toString(36).slice(2, 8);
     const { error } = await sb.from('folio_rolls').insert([{ roll_id: rollId, payload: list }]);
     if (error) { toast(error.message); return; }
     const url = `${location.origin}${location.pathname}?roll=${rollId}`;
-    state.rolls.unshift({ rollId, url, label: activeSeries === 'ALL' ? '全部精选' : activeSeries, count: list.length });
+    state.rolls.unshift({ rollId, url, label: activeSeries === 'ALL' ? 'ALL' : activeSeries, count: list.length });
     persist();
     copyText(url);
-    renderInboxSheet();
+    renderDispatchSheet();
   }
 
   async function destroyRoll(rollId) {
     if (sb) await sb.from('folio_rolls').delete().eq('roll_id', rollId);
     state.rolls = state.rolls.filter(r => r.rollId !== rollId);
     persist();
-    renderInboxSheet();
-    toast('已销毁');
+    renderDispatchSheet();
+    toast('已销毁该暗房链接');
   }
 
   async function checkReplies(manual = false) {
     if (!sb || !state.rolls.length) return;
     const { data } = await sb.from('folio_replies').select('*').in('roll_id', state.rolls.map(r => r.rollId));
     if (!data) return;
-    const done = JSON.parse(localStorage.getItem('folio_dev_ids') || '[]');
+    const done = JSON.parse(localStorage.getItem('folio_lite_dev_ids') || '[]');
     state.unreadReplies = data.filter(r => !done.includes(r.id));
-    document.getElementById('unreadPip').classList.toggle('hidden', state.unreadReplies.length === 0);
-    if (!document.getElementById('inboxSheet').classList.contains('hidden')) renderInboxSheet();
+    const badge = document.getElementById('unreadBadge');
+    badge.textContent = state.unreadReplies.length;
+    badge.classList.toggle('hidden', state.unreadReplies.length === 0);
+    if (!document.getElementById('dispatchSheet').classList.contains('hidden')) renderDispatchSheet();
     if (manual) toast(state.unreadReplies.length ? `收到 ${state.unreadReplies.length} 封新回信` : '暂无新回信');
   }
 
@@ -1081,99 +1081,102 @@
       target.peerScores.push(Number(rep.score));
       target.comments.unshift({ author: rep.author || '匿名同好', score: Number(rep.score), text: rep.comment || '' });
     }
-    const done = JSON.parse(localStorage.getItem('folio_dev_ids') || '[]');
+    const done = JSON.parse(localStorage.getItem('folio_lite_dev_ids') || '[]');
     done.push(rep.id);
-    localStorage.setItem('folio_dev_ids', JSON.stringify(done));
+    localStorage.setItem('folio_lite_dev_ids', JSON.stringify(done));
     state.unreadReplies.splice(idx, 1);
     persist();
     checkReplies(false);
-    renderInboxSheet();
-    toast('🎞️ 显影完成，点右下角 📊 查看视差报告');
+    renderAll();
+    renderDispatchSheet();
+    toast('🎞️ 显影完成，已合入看片台');
   }
 
-  /* ================= 访客模式 & 回信卡 & 寄存柜 ================= */
   async function initGuest() {
     const roll = new URLSearchParams(location.search).get('roll');
     if (!roll || !sb) return;
     const { data } = await sb.from('folio_rolls').select('payload').eq('roll_id', roll).single();
-    if (!data?.payload) { toast('该链接已失效'); return; }
+    if (!data?.payload) { toast('该暗房链接已失效'); return; }
     isGuest = true;
     guestRollId = roll;
     state.photos = data.payload;
     selectedId = state.photos[0]?.id || null;
-    document.getElementById('ownerDockRow').classList.add('hidden');
-    document.getElementById('fourIconsRow').classList.add('hidden');
-    document.getElementById('guestDockRow').classList.remove('hidden');
-    renderStage();
+    document.getElementById('ownerControls').classList.add('hidden');
+    document.getElementById('guestControls').classList.remove('hidden');
+    renderAll();
   }
 
-  async function sendGuestReply() {
+  async function submitGuestReply() {
     if (!sb || !guestRollId || !selectedId) return;
-    const score = Number(document.getElementById('gScoreSlider').value);
-    const author = document.getElementById('gAuthorInput').value.trim() || '匿名同好';
-    const comment = document.getElementById('gCommentInput').value.trim();
+    const score = Number(document.getElementById('gScore').value);
+    const author = document.getElementById('gAuthor').value.trim() || '匿名同好';
+    const comment = document.getElementById('gComment').value.trim();
     const { error } = await sb.from('folio_replies').insert([{ roll_id: guestRollId, photo_id: selectedId, score, author, comment }]);
     if (error) toast(error.message);
-    else { closeSheet('guestRateSheet'); toast('📨 暗房回信已寄出'); }
+    else { closeSheet('guestSheet'); toast('📨 暗房回信已寄出'); }
   }
 
+  /* ================= 7. Canvas 导出胶片黑框回信纪念卡 ================= */
   function generateDispatchCard() {
     const p = state.photos.find(item => item.id === selectedId);
     if (!p) return;
     const avg = peerAvg(p);
     const img = new Image();
     img.onload = () => {
-      const W = 860, imgH = Math.min(580, Math.round((W - 96) * (img.height / img.width))), H = imgH + 310;
+      const W = 880, imgH = Math.min(580, Math.round((W - 88) * (img.height / img.width))), H = imgH + 260;
       const c = document.createElement('canvas');
       c.width = W; c.height = H;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = '#F4F2ED'; ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = '#E2DED5'; ctx.lineWidth = 2; ctx.strokeRect(24, 24, W - 48, H - 48);
-      ctx.drawImage(img, 48, 56, W - 96, imgH);
-      let y = 56 + imgH + 46;
-      ctx.fillStyle = '#181715'; ctx.font = 'bold 28px Georgia, serif'; ctx.fillText(p.title.slice(0, 26), 48, y);
-      y += 34; ctx.fillStyle = '#6E6A63'; ctx.font = '19px sans-serif'; ctx.fillText((p.note || '').slice(0, 36), 48, y);
-      y += 46; ctx.strokeStyle = '#E2DED5'; ctx.strokeRect(48, y - 22, W - 96, 68);
-      ctx.fillStyle = '#181715'; ctx.font = 'bold 20px Georgia, serif';
-      ctx.fillText(`Self ${Number(p.selfScore).toFixed(1)} ★`, 72, y + 18);
-      ctx.fillText(`Peers ${avg === null ? '--' : avg.toFixed(1) + ' ★'}`, 310, y + 18);
-      ctx.fillText(`Delta ${avg === null ? '--' : Math.abs(Number(p.selfScore) - avg).toFixed(1)}`, 570, y + 18);
+      ctx.fillStyle = '#141312'; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = '#2C2A26'; ctx.lineWidth = 2; ctx.strokeRect(20, 20, W - 40, H - 40);
+      ctx.drawImage(img, 44, 48, W - 88, imgH);
+
+      let y = 48 + imgH + 44;
+      ctx.fillStyle = '#F2EFE9'; ctx.font = 'bold 24px sans-serif'; ctx.fillText(p.title.slice(0, 26), 44, y);
+      y += 30; ctx.fillStyle = '#9E9990'; ctx.font = '17px sans-serif'; ctx.fillText((p.note || '').slice(0, 38), 44, y);
+      y += 42; ctx.fillStyle = '#D49B4B'; ctx.font = 'bold 18px monospace';
+      ctx.fillText(`SELF ${Number(p.selfScore).toFixed(1)}★   |   PEER ${avg === null ? '--' : avg.toFixed(1) + '★'}   |   DELTA ${avg === null ? '--' : Math.abs(Number(p.selfScore) - avg).toFixed(1)}`, 44, y);
+      y += 30; ctx.fillStyle = '#66625B'; ctx.font = '14px monospace';
+      ctx.fillText(`FOLIO LITE · ${p.camera || ''} · ${p.lens || ''}`, 44, y);
+
       const url = c.toDataURL('image/png');
-      document.getElementById('cardImgPreview').src = url;
-      document.getElementById('cardDownloadBtn').href = url;
+      document.getElementById('cardPreviewImg').src = url;
+      document.getElementById('cardDownloadA').href = url;
       openSheet('cardSheet');
     };
     img.src = p.image;
   }
 
+  /* ================= 8. 寄存柜同步 & JSON 备份 ================= */
   async function pushLocker() {
-    if (!sb) return;
-    let code = document.getElementById('lockerInput').value.trim().toUpperCase() || state.lockerCode || ('LOCK-' + Math.random().toString(36).slice(2, 6).toUpperCase());
-    await sb.from('folio_lockers').upsert([{ locker_code: code, snapshot: state, updated_at: new Date().toISOString() }]);
+    if (!sb) { toast('Supabase 未配置'); return; }
+    let code = document.getElementById('lockerCodeInput').value.trim().toUpperCase() || state.lockerCode || ('LOCK-' + Math.random().toString(36).slice(2, 6).toUpperCase());
+    const { error } = await sb.from('folio_lockers').upsert([{ locker_code: code, snapshot: state, updated_at: new Date().toISOString() }]);
+    if (error) { toast(error.message); return; }
     state.lockerCode = code;
-    document.getElementById('lockerInput').value = code;
+    document.getElementById('lockerCodeInput').value = code;
     persist();
-    toast('🔐 已同步：' + code);
+    toast('🔐 已同步至寄存柜：' + code);
   }
 
   async function pullLocker() {
     if (!sb) return;
-    const code = document.getElementById('lockerInput').value.trim().toUpperCase();
+    const code = document.getElementById('lockerCodeInput').value.trim().toUpperCase();
     if (!code) return;
     const { data } = await sb.from('folio_lockers').select('snapshot').eq('locker_code', code).single();
-    if (!data?.snapshot) { toast('未找到存档'); return; }
+    if (!data?.snapshot) { toast('未找到该密钥存档'); return; }
     state = { ...data.snapshot, lockerCode: code };
     selectedId = state.photos[0]?.id || null;
     persist();
-    renderStage();
-    closeSheet('settingsSheet');
-    toast('✨ 已取回暗房');
+    renderAll();
+    closeSheet('vaultSheet');
+    toast('✨ 已从寄存柜取回看片台');
   }
 
   function exportJson() {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(state)], { type: 'application/json' }));
-    a.download = 'folio-lite.json';
+    a.download = 'folio-lite-backup.json';
     a.click();
   }
 
@@ -1183,7 +1186,7 @@
     r.onload = ev => {
       try {
         const d = JSON.parse(ev.target.result);
-        if (Array.isArray(d.photos)) { state = d; selectedId = state.photos[0]?.id || null; persist(); renderStage(); closeSheet('settingsSheet'); toast('已导入'); }
+        if (Array.isArray(d.photos)) { state = d; selectedId = state.photos[0]?.id || null; persist(); renderAll(); closeSheet('vaultSheet'); toast('已恢复备份'); }
       } catch (err) {}
     };
     r.readAsText(f);
@@ -1197,7 +1200,7 @@
   }
   function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
-  renderStage();
+  renderAll();
   initGuest();
   checkReplies(false);
 </script>
